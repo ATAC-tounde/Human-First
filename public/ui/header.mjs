@@ -41,3 +41,33 @@ export function renderSiteHeader(locale=initialLanguage(),root=globalThis.docume
  localizeLinks(lang,root);
 }
 renderSiteHeader(initialLanguage());
+
+function enableCompactMenu(header) {
+ const menu=header.querySelector('.hf-menu');
+ const nav=header.querySelector('.hf-site-nav');
+ const compact=window.matchMedia('(max-width: 1100px)');
+ function closeMenu() {
+  menu.setAttribute('aria-expanded','false');
+ }
+ menu.hidden=false;
+ header.classList.add('menu-ready');
+ menu.addEventListener('click',()=>{
+  menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
+ });
+ compact.addEventListener('change',closeMenu);
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){
+   closeMenu();
+   menu.focus();
+  }
+ });
+ document.addEventListener('click',event=>{
+  if(!menu.contains(event.target))closeMenu();
+ });
+ document.addEventListener('focusin',event=>{
+  if(!nav.contains(event.target) && event.target!==menu)closeMenu();
+ });
+}
+if(globalThis.document?.querySelector('header .hf-menu') && globalThis.matchMedia){
+ enableCompactMenu(document.querySelector('header.hf-site-header'));
+}

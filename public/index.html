@@ -21,7 +21,8 @@
       <span class="hf-brand-mark" aria-hidden="true">HF</span>
       <span class="hf-brand-wordmark"><span>HUMAN <strong>FIRST</strong></span><small data-hf-label="tagline">INITIATIVE INDÉPENDANTE</small></span>
     </a>
-    <nav class="hf-site-nav" aria-label="Navigation principale">
+    <button type="button" class="hf-menu" aria-expanded="false" aria-controls="hf-navigation" hidden>Menu</button>
+    <nav id="hf-navigation" class="hf-site-nav" aria-label="Navigation principale">
       <a id="nav-method" href="/#method">Notre méthode</a>
       <a id="focus-nav-link" href="/focus">FOCUS</a>
       <a id="learn-nav-link" href="/learn">LEARN</a>
@@ -38,34 +39,31 @@
       <section id="home" class="home-section" aria-labelledby="hero-title">
         <div class="hero">
           <div class="hero-copy">
-            <p class="eyebrow"><span class="little-star" aria-hidden="true">✳</span> UNE AUTRE IDÉE DE L’INTELLIGENCE ARTIFICIELLE</p>
-            <h1 id="hero-title">Avant la réponse,<br><em>ta réflexion.</em></h1>
-            <p class="hero-intro">Et si la meilleure IA était celle qui t’aidait à penser <strong>par toi-même</strong> ? Découvre une nouvelle manière d’apprendre : essayer d’abord, comprendre ensuite.</p>
+            <p class="eyebrow">Ateliers de réflexion</p>
+            <h1 id="hero-title">Apprendre à penser<br><em>par soi-même.</em></h1>
+            <p class="hero-intro">Comment vérifier une information ou choisir entre deux options ? Essaie d’abord, puis compare ton raisonnement à une explication guidée.</p>
             <div class="hero-actions">
-              <a class="button button-solid" href="/journey#workshops" id="workshops-link">Essayer un atelier du quotidien</a>
-              <a class="button button-ghost" href="#exercises" id="discover-button">Choisir un défi THINK</a>
+              <a class="button button-solid" href="#exercises" id="discover-button">Choisir un défi</a>
+              <a class="button button-ghost" href="/journey#workshops" id="workshops-link">Découvrir les ateliers</a>
             </div>
-            <div class="hero-notes"><span><span class="tick">✓</span> Sans compte</span><span><span class="tick">✓</span> Sans publicité</span><span><span class="tick">✓</span> Gratuit</span></div>
+            <p class="hero-notes">Gratuit · Sans compte · Dès 18 ans</p>
           </div>
-          <div class="hero-art" aria-label="Illustration abstraite représentant une idée au centre de plusieurs pistes de réflexion" role="img">
-            <div class="art-caption art-caption-top">CURIOSITÉ <span></span> AUTONOMIE</div>
-            <div class="circle circle-a"></div><div class="circle circle-b"></div><div class="circle circle-c"></div>
-            <div class="art-satellite satellite-a">?</div><div class="art-satellite satellite-b">!</div><div class="art-satellite satellite-c"></div>
-            <div class="center-disc"><div class="center-core"><span>JE</span><strong>PENSE</strong></div></div>
-            <div class="art-caption art-caption-bottom"><span>01 / 03</span> LA PENSÉE EN MOUVEMENT</div>
-          </div>
+          <img class="book-art" src="/reading.webp" width="1080" height="720" alt="" fetchpriority="high">
         </div>
 
         <section class="challenge-section" id="exercises" aria-labelledby="challenge-title">
-          <div class="section-heading">
-            <div><p class="eyebrow muted">COMMENCER ICI</p><h2 id="challenge-title">Un petit défi.<br><em>Une grande différence.</em></h2></div>
-            <p>Choisis un exercice et avance à ton rythme. Aucun score public, aucune compétition : juste le plaisir de chercher.</p>
+          <div class="catalog-heading">
+            <h2 id="challenge-title">Les défis de réflexion</h2>
+            <input id="challenge-search" type="search" aria-label="Rechercher un défi" placeholder="Rechercher un défi…">
           </div>
-          <div class="learning-panel" aria-labelledby="paths-title">
-            <h3 id="paths-title">Choisir un parcours, pas un score</h3>
-            <p id="paths-lead">Parcours suggérés et niveaux indicatifs. Tous les exercices restent accessibles librement.</p>
-            <div id="path-filters" role="group" aria-label="Filtrer les parcours" class="path-buttons"></div>
-          </div>
+          <details class="path-picker">
+            <summary id="path-summary">Filtrer par parcours</summary>
+            <div class="learning-panel" aria-labelledby="paths-title">
+              <h3 id="paths-title">Choisir un parcours</h3>
+              <p id="paths-lead">Parcours suggérés et niveaux indicatifs. Tous les exercices restent accessibles librement.</p>
+              <div id="path-filters" role="group" aria-label="Filtrer les parcours" class="path-buttons"></div>
+            </div>
+          </details>
           <div class="curriculum-controls" aria-label="Filtrer les exercices">
             <div id="domain-filters" class="domain-filters" role="group" aria-label="Choisir un domaine"></div>
             <div class="curriculum-toolbar">
@@ -75,19 +73,21 @@
             </div>
             <p id="domain-description" class="curriculum-description"></p>
           </div>
-          <div id="exercise-grid" class="exercise-grid" aria-live="polite"><p>Chargement des défis…</p></div>
-          <p id="no-results" class="no-results" hidden>Aucun défi ne correspond à ces filtres.</p>
+          <button type="button" id="reset-search" hidden>Effacer la recherche et les filtres</button>
           <div class="age-bar">
             <label class="age-check"><input type="checkbox" id="adult-check"><span>Je confirme avoir 18 ans ou plus.</span></label>
-            <span class="age-note">Cette démonstration est réservée aux adultes. Aucun renseignement d'identité n'est demandé.</span>
+            <span class="age-note">Coche cette case avant de choisir un défi.</span>
           </div>
+          <p id="home-error" class="form-error" role="alert" hidden></p>
+          <div id="exercise-grid" class="exercise-grid" aria-live="polite"><p>Chargement des défis…</p></div>
+          <p id="no-results" class="no-results" hidden>Aucun défi ne correspond à ces filtres.</p>
+          <button type="button" id="show-more" class="button button-line" hidden>Voir plus de défis</button>
           <div class="learning-panel" id="review-panel" aria-labelledby="review-panel-title">
             <h3 id="review-panel-title">Mes révisions sans aide</h3>
             <p id="review-panel-description">Aucune réponse enregistrée : seul le choix volontaire des dates peut être conservé dans ce navigateur.</p>
             <div id="due-list" class="due-list" aria-live="polite"></div>
             <button type="button" class="button button-line" id="clear-schedule">Effacer mes dates de révision</button>
           </div>
-          <p id="home-error" class="form-error" role="alert" hidden></p>
         </section>
 
         <section class="focus-link-panel" aria-labelledby="focus-link-heading">
