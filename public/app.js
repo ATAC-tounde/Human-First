@@ -106,13 +106,13 @@ async function guarded(action, errorId='workspace-error') {
 function createCard(ex,index) {
   const btn=document.createElement('button');btn.type='button';btn.className='exercise-card';btn.setAttribute('aria-label',`${w('start')} ${ex.title}`);
   const top=document.createElement('div');top.className='card-top';
-  const num=document.createElement('span');num.className='card-index';num.textContent=`${w('challenge')} 0${index+1}`;
+  const num=document.createElement('span');num.className='card-index';num.textContent=`${w('challenge')} ${String(index+1).padStart(2,'0')}`;
   const tag=document.createElement('span');tag.className='card-tag';tag.textContent=ex.category;
   top.append(num,tag);
   const mid=document.createElement('div');const h=document.createElement('h3');h.textContent=ex.title;
   const p=document.createElement('p');p.textContent=ex.introduction;mid.append(h,p);
   const bottom=document.createElement('div');bottom.className='card-bottom';
-  const duration=document.createElement('span');duration.textContent=`⏱ ${ex.duration} ${w('minutes')} · ${ex.level}`;
+  const duration=document.createElement('span');duration.textContent=`${ex.duration} ${w('minutes')} · ${ex.level}`;
   const arrow=document.createElement('span');arrow.className='card-arrow';arrow.textContent='';arrow.setAttribute('aria-hidden','true');bottom.append(duration,arrow);
   btn.append(top,mid,bottom);
   btn.addEventListener('click',()=>guarded(async()=>{
@@ -153,7 +153,7 @@ function planReview(exerciseId,days){
 function refreshLearningCopy(){
  const en=locale==='en';
  const values=en?{
-  'paths-title':'Choose a learning path, not a score','paths-lead':'Suggested paths and approximate difficulty. All exercises remain freely accessible.',
+  'paths-title':'Choose a learning path','paths-lead':'Suggested paths and approximate difficulty. All exercises remain freely accessible.',
   'review-panel-title':'My independent reviews','review-panel-description':'No answers are stored. Only dates you explicitly choose may be kept in this browser.',
   'clear-schedule':'Erase local review dates','schedule-title':'Come back once, no obligation',
   'schedule-description':'Optionally plan a recall task in one day in this browser. No personal identifier or answer is stored.',
@@ -165,7 +165,7 @@ function refreshLearningCopy(){
   'ai-warning':'Your draft is sent to Groq only with explicit consent. Do not include private data. Generated questions may be mistaken.',
   'ai-consent-label':'I agree to send my draft to Groq once.','ai-button':'Ask a Socratic question'
  }:{
-  'paths-title':'Choisir un parcours, pas un score','paths-lead':'Parcours suggérés et niveaux indicatifs. Tous les exercices restent accessibles librement.',
+  'paths-title':'Choisir un parcours','paths-lead':'Parcours suggérés et niveaux indicatifs. Tous les exercices restent accessibles librement.',
   'review-panel-title':'Mes révisions sans aide','review-panel-description':'Aucune réponse enregistrée : seules les dates choisies volontairement peuvent rester dans ce navigateur.',
   'clear-schedule':'Effacer mes dates de révision','schedule-title':'Revenir une fois, sans obligation',
   'schedule-description':'Tu peux planifier une révision dans un jour dans ce navigateur. Aucune réponse ni identité n’est conservée.',
@@ -185,23 +185,44 @@ function rebuildPathFilters(){
  for(const path of [{id:'all',name:l('all')},...paths]){
   const button=document.createElement('button');button.type='button';button.className='path-button';button.textContent=path.name;
   button.setAttribute('aria-pressed',String(activePath===path.id));
-  button.addEventListener('click',()=>{activePath=path.id;rebuildPathFilters();renderCards();});target.append(button);
+  button.addEventListener('click',()=>{activePath=path.id;
+    rebuildPathFilters();
+    renderCards();
+    $('path-summary').parentElement.open=false;
+    $('path-summary').focus();});target.append(button);
  }
 }
-function renderCards(){
+const pageSize=6;
+let visibleCount=pageSize;
+function searchable(text){
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+}
+function renderCards(extend=false){
+  if(!extend) visibleCount=pageSize;
+  const query=searchable($('challenge-search').value.trim());
+  const selected=paths.find(path=>path.id===activePath);
+  const label=locale==='en'?'Filter by pathway':'Filtrer par parcours';
+  setText('path-summary',selected?label+' · '+selected.name:label);
+  $('path-filters').setAttribute('aria-label',label);
+  show('reset-search',Boolean(query||selected||currentDomain!=='all'||currentDifficulty!=='all'));
   const allowed=paths.find(x=>x.id===activePath)?.exerciseIds||null;
   const filtered=catalog.filter(x=>
+    searchable([x.title,x.introduction,x.category].join(' ')).includes(query) &&
     (!allowed||allowed.includes(x.id)) &&
     (currentDomain==='all'||x.domain===currentDomain) &&
     (currentDifficulty==='all'||String(x.difficulty)===currentDifficulty));
   const grid=$('exercise-grid');grid.replaceChildren();
-  filtered.forEach(ex=>{
+  show('show-more',filtered.length>visibleCount);
+  filtered.slice(0,visibleCount).forEach(ex=>{
     const btn=createCard(ex,catalog.indexOf(ex));
     const tier=document.createElement('span');tier.className='tier';
     tier.textContent=`${l('tier')} ${ex.tier||ex.difficulty||1} / 3`;
     btn.querySelector('.card-bottom')?.prepend(tier);grid.append(btn);
   });
-  setText('exercise-count',locale==='en'?`${filtered.length} of ${catalog.length} challenges`:`${filtered.length} défi(s) sur ${catalog.length}`);
+  const shown=Math.min(visibleCount,filtered.length);
+  setText('exercise-count',locale==='en'
+    ?`${shown} of ${filtered.length} challenge${filtered.length===1?'':'s'}`
+    :`${shown} défi${shown>1?'s':''} sur ${filtered.length}`);
   show('no-results',filtered.length===0);
 }
 function refreshReviews(){
@@ -368,7 +389,7 @@ on('language-switch','click',()=>guarded(async()=>{
   const next=locale==='fr'?'en':'fr';
   const [data,newPaths]=await Promise.all([api(`/api/catalog?lang=${next}`),api(`/api/paths?lang=${next}`)]);
   locale=next;applyLocale(locale);updateLanguageSwitch();refreshLearningCopy();
-  paths=newPaths.paths;catalog=data.exercises;activePath='all';renderFilters();rebuildPathFilters();renderCards();refreshReviews();
+  paths=newPaths.paths;catalog=data.exercises;renderFilters();rebuildPathFilters();renderCards();refreshReviews();
   history.replaceState(null,'',`${location.pathname}?lang=${locale}${location.hash}`);
 },'home-error'));
 on('next-lesson-button','click',()=>guarded(async()=>{const ex=catalog.find(x=>x.id===state.exercise?.progression?.next);if(!ex)return;clearDraft();state=await api('/api/session/start',{exerciseId:ex.id,adult:true,locale});render();scrollTop();}));
@@ -394,5 +415,21 @@ on('ai-button','click',()=>guarded(async()=>{
   $('ai-consent').checked=false;
 }));
 on('mask-prompt-button','click',()=>{if(state.stage==='training'){maskedPrompt=!maskedPrompt;render();}});
+on('challenge-search','input',()=>renderCards());
+on('show-more','click',()=>{
+  const firstNew=visibleCount;
+  visibleCount+=pageSize;
+  renderCards(true);
+  $('exercise-grid').children[firstNew]?.focus();
+});
+on('reset-search','click',()=>{
+  $('challenge-search').value='';
+  currentDomain=currentDifficulty=activePath='all';
+  renderFilters();
+  rebuildPathFilters();
+  renderCards();
+  $('challenge-search').focus();
+});
+on('adult-check','change',()=>errorIn('home-error'));
 on('level-filter','change',()=>{currentDifficulty=$('level-filter').value;renderCards();});
 bootstrap();
