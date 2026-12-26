@@ -32,6 +32,10 @@
     {
       "source": "/studio",
       "destination": "/studio.html"
+    },
+    {
+      "source": "/library",
+      "destination": "/library.html"
     }
   ]
 }

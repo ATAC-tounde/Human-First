@@ -7,12 +7,12 @@ import {addStarterLibrary} from '../public/journey/library-manager.mjs';
 import {createRegistry,buildJourney,exportPortfolio,importPortfolio} from '../public/journey/engine.mjs';
 import {importForEditing,validateDocument} from '../public/studio/model.mjs';
 
-test('The five bilingual one-click libraries extend the existing curriculum',()=>{
- assert.deepEqual(starterLibraries.map(item=>item.id),['digital','data-literacy','health-literacy','projects','everyday']);
+test('The nine bilingual one-click libraries extend the existing curriculum',()=>{
+ assert.deepEqual(starterLibraries.map(item=>item.id),['digital','data-literacy','health-literacy','projects','everyday','living-memory','everyday-science','shared-future','lasting-knowledge']);
  assert.equal(new Set(starterLibraries.map(item=>item.id)).size,starterLibraries.length);
  const registry=createRegistry([...installedPacks,...starterLibraries.map(item=>item.pack)]);
  assert.equal(registry.manifests.length,installedPacks.length+starterLibraries.length);
- assert.equal(registry.paths.size,10);
+ assert.equal(registry.paths.size,14);
  for(const lib of starterLibraries){
   assert.equal(lib.origin,'human-first-demonstration');
   assert.equal(lib.audience,'18+');
@@ -116,8 +116,8 @@ test('V1.4: static action-label contract and scoped stylesheet on the two librar
   assert.ok(handler.includes("'"+asset+"'"),asset);
 });
 
-test('V1.4: the same canonical header and bilingual My Journey label on all six pages',async()=>{
- const pages=['index','focus','learn','decide','journey','studio'];
+test('V1.4: the same canonical header and bilingual My Journey label on all seven pages',async()=>{
+ const pages=['index','focus','learn','decide','journey','studio','library'];
  const html=await Promise.all(pages.map(page=>readFile(new URL('../public/'+page+'.html',import.meta.url),'utf8')));
  const canonical=html[0].match(/<header class="hf-site-header"[\s\S]*?<\/header>/)?.[0];
  assert.ok(canonical,'Canonical header exists');

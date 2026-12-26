@@ -7,7 +7,7 @@
 export const UI_LANGUAGE_KEY='hf.ui.language.v1';
 const supported=new Set(['fr','en']);
 export const UI_PATHS=new Set(['/','/index.html','/focus','/focus.html','/learn','/learn.html',
- '/decide','/decide.html','/journey','/journey.html','/studio','/studio.html']);
+ '/decide','/decide.html','/journey','/journey.html','/studio','/studio.html','/library','/library.html']);
 const valid=value=>supported.has(value)?value:null;
 export function chooseLanguage({search='',stored=null,browser='fr'}={}){
  const input=new URLSearchParams(search.startsWith('?')?search.slice(1):search).get('lang');

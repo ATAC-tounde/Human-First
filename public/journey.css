@@ -68,3 +68,5 @@
 @media(max-width:1000px){.compass-list{grid-template-columns:1fr 1fr}}
 @media(max-width:660px){.compass{padding:19px 16px}.compass-list{grid-template-columns:1fr}}
 @media print{.compass{break-inside:avoid;background:white;border:1px solid #999}.compass-list{grid-template-columns:repeat(3,minmax(0,1fr))}.compass-actions{display:none}}
+
+.library-import-status{background:#e5eee1;border:1px solid #b7cdb5;border-radius:8px;padding:13px 16px;color:#234638;font-size:15px;margin:12px 0 20px;line-height:1.55}
