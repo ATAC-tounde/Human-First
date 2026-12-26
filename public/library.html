@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Des fiches bilingues et des activités hors écran pour transmettre des connaissances d’une génération à l’autre.">
+  <meta name="theme-color" content="#f8f9f5">
+  <title>Bibliothèque | HUMAN FIRST</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/library.css">
+  <link rel="stylesheet" href="/ui/actions.css">
+  <link rel="stylesheet" href="/ui/header.css">
+  <script type="module" src="/library.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-copy="skip">Aller au contenu</a>
+  <div class="shell">
+    <header class="hf-site-header" data-hf-header>
+  <div class="hf-header-inner">
+    <a class="hf-brand" id="brand-link" href="/" aria-label="HUMAN FIRST, accueil">
+      <span class="hf-brand-mark" aria-hidden="true">HF</span>
+      <span class="hf-brand-wordmark"><span>HUMAN <strong>FIRST</strong></span><small data-hf-label="tagline">INITIATIVE INDÉPENDANTE</small></span>
+    </a>
+    <button type="button" class="hf-menu" aria-expanded="false" aria-controls="hf-navigation" hidden>Menu</button>
+    <nav id="hf-navigation" class="hf-site-nav" aria-label="Navigation principale">
+      <a id="nav-method" href="/#method">Notre méthode</a>
+      <a id="focus-nav-link" href="/focus">FOCUS</a>
+      <a id="learn-nav-link" href="/learn">LEARN</a>
+      <a id="decide-nav-link" href="/decide">DECIDE</a>
+      <a id="library-nav-link" href="/library">Bibliothèque</a>
+      <a id="journey-nav-link" href="/journey">MON PARCOURS</a>
+      <a id="studio-nav-link" href="/studio">STUDIO</a>
+      <a id="nav-ethics" href="/#ethics">Nos engagements</a>
+    </nav>
+    <button type="button" id="language-switch" aria-label="Switch to English">EN</button>
+  </div>
+</header>
+    <main id="main">
+      <section class="library-hero" aria-labelledby="library-title">
+        <div>
+          <p class="library-kicker" data-copy="kicker">Bibliothèque Human First</p>
+          <h1 id="library-title" data-copy="title">Des savoirs à faire vivre.</h1>
+          <p class="library-intro" data-copy="intro">Explore des connaissances utiles, mets-les en pratique sur papier et partage-les avec une personne d’une autre génération.</p>
+        </div>
+        <details class="library-guide" open>
+          <summary id="guide-title" data-copy="guideTitle">Apprendre ensemble</summary>
+          <p data-copy="guide">Choisis une fiche, essaie par toi-même puis échange les rôles avec un proche. Chacun a quelque chose à transmettre. Les adultes peuvent imprimer les fiches pour animer une activité accompagnée.</p>
+          <a href="/journey#builder-title" data-copy="journey">Construire mon parcours</a>
+        </details>
+      </section>
+      <section class="library-controls" aria-labelledby="catalog-title">
+        <div class="library-controls-heading">
+          <h2 id="catalog-title" data-copy="catalog">Explorer les fiches</h2>
+          <button type="button" class="hf-action hf-action--secondary" id="large-text" aria-pressed="false" data-copy="largeText">Agrandir le texte</button>
+        </div>
+        <div class="library-fields">
+          <label><span data-copy="search">Rechercher</span><input id="sheet-search" type="search" maxlength="120" placeholder="Ex. mémoire, mesure, partage" autocomplete="off"></label>
+          <label><span data-copy="theme">Thème</span><select id="theme-filter"><option value="all">Tous les thèmes</option></select></label>
+          <button type="button" id="clear-filters" class="hf-action hf-action--secondary" data-copy="clear" hidden>Effacer les filtres</button>
+        </div>
+        <p id="sheet-count" role="status" aria-live="polite"></p>
+        <noscript>Active JavaScript pour parcourir les fiches et les imprimer. Enable JavaScript to browse and print the sheets.</noscript>
+      </section>
+      <div id="knowledge-results"></div>
+      <p id="knowledge-empty" hidden data-copy="empty">Aucune fiche ne correspond. Essaie un autre mot ou efface les filtres.</p>
+      <section class="other-pathways" aria-labelledby="more-title">
+        <h2 id="more-title" data-copy="moreTitle">Autres bibliothèques de parcours</h2>
+        <p class="group-summary" data-copy="moreIntro">Charge directement ces référentiels dans Mon parcours.</p>
+        <div id="other-pathway-list" class="other-pathway-list"></div>
+      </section>
+      <section class="library-footnote" aria-labelledby="about-title">
+        <h2 id="about-title" data-copy="aboutTitle">À propos des fiches</h2>
+        <p data-copy="about">Supports pédagogiques originaux, non certifiés et sans évaluation indépendante. Les exemples sont à adapter au contexte local. Aucune réponse ou information personnelle n’est demandée. Les parcours interactifs restent réservés aux adultes de 18 ans et plus.</p>
+      </section>
+    </main>
+    <footer><strong>HUMAN FIRST</strong><a href="/#ethics" data-copy="ethics">Nos engagements</a></footer>
+  </div>
+</body>
+</html>

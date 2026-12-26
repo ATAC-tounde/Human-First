@@ -1,6 +1,6 @@
 import {installedPacks} from './packs.mjs';
 import {starterLibraries,libraryActions} from './libraries.mjs';
-import {addStarterLibrary,bundledReferences,isBundledCopy} from './library-manager.mjs';
+import {addStarterLibrary,bundledReferences,isBundledCopy,requestedStarterLibrary} from './library-manager.mjs';
 import {everydayPack} from './everyday.mjs';
 import {initialLanguage,syncLanguage} from '../language.mjs';
 import {renderSiteHeader} from '../ui/header.mjs';
@@ -20,6 +20,7 @@ let registry=createRegistry(installedPacks);
 let importedPacks=[];
 const $=id=>document.getElementById(id);
 let locale=initialLanguage();
+let preselectedLibrary=requestedStarterLibrary(location.search);
 let program=null;
 let events=[];
 let formative=[];
@@ -225,6 +226,10 @@ function renderLocale(){
 }
 function renderLibraryCards(){
  const list=$('library-list');list.replaceChildren();
+ const notice=$('library-import-status');
+ const loadedFromLink=preselectedLibrary&&importedPacks.some(pack=>isBundledCopy(pack,preselectedLibrary.pack));
+ notice.hidden=!loadedFromLink;
+ notice.textContent=loadedFromLink?(locale==='en'?'Library loaded: ':'Bibliothèque chargée : ')+local(preselectedLibrary.pack.title)+(locale==='en'?'. Confirm your age and choose Create my pathway to start.':'. Confirme ton âge et choisis Créer mon parcours pour commencer.'):'';
  const action=libraryActions[locale];
  for(const library of starterLibraries){
   const existing=importedPacks.find(pack=>pack.id===library.id);
@@ -640,6 +645,9 @@ function renderProgram(){
 function resetAll(){
  closeFormative();closePractice();aliasManifest=null;$('alias-state').textContent='';
  registry=createRegistry(installedPacks);importedPacks.length=0;
+ if(preselectedLibrary){
+  preselectedLibrary=null;const url=new URL(location.href);url.searchParams.delete('library');history.replaceState(null,'',url);
+ }
  program=null;events=[];formative=[];familiarity={};
  $('program-search').value='';$('program-filter').value='all';
  $('profile-form').reset();$('result').hidden=true;
@@ -903,5 +911,8 @@ $('language-switch').addEventListener('click',()=>{
   renderLocale();
   relocalizeActiveFormative();
 });
-renderLocale();
+if(preselectedLibrary){
+ const added=addStarterLibrary(installedPacks,importedPacks,preselectedLibrary.id);
+ activatePack(added.optionalPacks.at(-1),added.registry,added.library.pack.pathways[0].id,{generatePath:false});
+}else renderLocale();
 void remoteUi.initialize();

@@ -1,4 +1,4 @@
-/** Universal navigation for THINK, FOCUS, LEARN, DECIDE, JOURNEY and STUDIO.
+/** Universal navigation for THINK, FOCUS, LEARN, DECIDE, JOURNEY, STUDIO and the library.
  * The logo, labels, link order and position are identical across every page.
  * Only the non-personal FR/EN preference is persisted by language.mjs.
  */
@@ -8,14 +8,15 @@ const destinations=Object.freeze({
  '/focus':'focus-nav-link','/focus.html':'focus-nav-link',
  '/learn':'learn-nav-link','/learn.html':'learn-nav-link',
  '/decide':'decide-nav-link','/decide.html':'decide-nav-link',
+ '/library':'library-nav-link','/library.html':'library-nav-link',
  '/journey':'journey-nav-link','/journey.html':'journey-nav-link',
  '/studio':'studio-nav-link','/studio.html':'studio-nav-link'
 });
 const strings=Object.freeze({
- fr:{tagline:'INITIATIVE INDÉPENDANTE',method:'Notre méthode',journey:'MON PARCOURS',
+ fr:{tagline:'INITIATIVE INDÉPENDANTE',method:'Notre méthode',library:'Bibliothèque',journey:'MON PARCOURS',
   ethics:'Nos engagements',label:'Navigation principale',home:'HUMAN FIRST, accueil',
   switch:'Passer en anglais'},
- en:{tagline:'INDEPENDENT INITIATIVE',method:'Our method',journey:'MY JOURNEY',
+ en:{tagline:'INDEPENDENT INITIATIVE',method:'Our method',library:'Library',journey:'MY JOURNEY',
   ethics:'Our commitments',label:'Main navigation',home:'HUMAN FIRST, home',
   switch:'Switch to French'}
 });
@@ -26,7 +27,7 @@ export function renderSiteHeader(locale=initialLanguage(),root=globalThis.docume
  const lang=locale==='en'?'en':'fr',copy=strings[lang];
  const set=(selector,value)=>{const node=header.querySelector(selector);if(node)node.textContent=value;};
  set('[data-hf-label="tagline"]',copy.tagline);
- set('#nav-method',copy.method);set('#journey-nav-link',copy.journey);set('#nav-ethics',copy.ethics);
+ set('#nav-method',copy.method);set('#library-nav-link',copy.library);set('#journey-nav-link',copy.journey);set('#nav-ethics',copy.ethics);
  const brand=header.querySelector('#brand-link');
  if(brand)brand.setAttribute('aria-label',copy.home);
  const nav=header.querySelector('.hf-site-nav');if(nav)nav.setAttribute('aria-label',copy.label);
@@ -45,7 +46,7 @@ renderSiteHeader(initialLanguage());
 function enableCompactMenu(header) {
  const menu=header.querySelector('.hf-menu');
  const nav=header.querySelector('.hf-site-nav');
- const compact=window.matchMedia('(max-width: 1100px)');
+ const compact=window.matchMedia('(max-width: 1280px)');
  function closeMenu() {
   menu.setAttribute('aria-expanded','false');
  }

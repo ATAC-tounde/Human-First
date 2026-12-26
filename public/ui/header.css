@@ -1,4 +1,4 @@
-/* HUMAN FIRST design system - shared header, identical on all six pages.
+/* HUMAN FIRST design system - shared header, identical on all seven pages.
    This stylesheet is loaded last and is deliberately scoped to .hf-site-header. */
 :root{--hf-forest:#173c30;--hf-forest-strong:#102e25;--hf-text:#20362d;--hf-canvas:#faf9f5;--hf-border:#d2dfd3;--hf-accent:#a65b37}
 body{color:var(--hf-text)}
@@ -91,12 +91,12 @@ header.hf-site-header :is(.hf-brand,.hf-site-nav a,#language-switch):disabled{op
  :is(.aside,.lesson-aside,.tree){top:var(--hf-sticky-offset)}
  :is(.skip,.skip-link):focus{position:fixed;top:10px;z-index:40}
 }
-@media screen and (max-width:1100px){
+@media screen and (max-width:1280px){
  html{--hf-sticky-offset:150px}
  html:has(header.menu-ready){--hf-sticky-offset:84px}
 }
 header.hf-site-header .hf-menu{display:none}
-@media(max-width:1100px){
+@media(max-width:1280px){
  header.hf-site-header{width:100%!important;max-width:100%!important}
  header.hf-site-header .hf-header-inner{
   display:grid;grid-template-columns:1fr 48px;
@@ -124,7 +124,7 @@ header.hf-site-header .hf-menu{display:none}
 
 
 /* The header is constrained by its page shell (including DECIDE's padding),
- * never by the viewport width; this avoids overflow at 320-1100px.
+ * never by the viewport width; this avoids overflow at 320-1280px.
  * Shared page finish: restrained surfaces, dependable contrast and controls.
  * Local product-specific layouts remain intact; only their visual baselines align. */
 html{background:#f8f9f5!important}
@@ -152,7 +152,7 @@ body .shell,body .page,body .site-shell{background-image:none!important}
 }
 
 /* Compact navigation (the two-row menu above is the no-script fallback). */
-@media(max-width:1100px){
+@media(max-width:1280px){
  header.hf-site-header.menu-ready{--hf-header-height:68px}
  header.hf-site-header.menu-ready .hf-header-inner{
   grid-template-columns:minmax(0,1fr) auto 46px;grid-template-rows:auto;

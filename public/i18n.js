@@ -8,6 +8,7 @@ const englishSelectors = {
   '#hero-title':'Learn to think<br><em>for yourself.</em>',
   '.hero-intro':'How can you check a claim or choose between two options? Try it first, then compare your reasoning with a guided explanation.',
   '#workshops-link':'Explore workshops',
+  '#library-entry':'Explore the knowledge library',
   '#discover-button':'Choose a challenge',
   '.hero-notes':'Free · No account needed · Ages 18+',
   '#challenge-title':'Thinking challenges',

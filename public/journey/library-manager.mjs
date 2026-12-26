@@ -34,3 +34,9 @@ export function addStarterLibrary(installedPacks,optionalPacks,libraryId){
  const registry=createRegistry([...installedPacks,...nextPacks]);
  return {registry,optionalPacks:nextPacks,library:candidate};
 }
+
+// Accept only a known bundled identifier from a public library deep link.
+export function requestedStarterLibrary(search=''){
+ const id=new URLSearchParams(search).get('library');
+ return starterLibraries.find(library=>library.id===id)??null;
+}

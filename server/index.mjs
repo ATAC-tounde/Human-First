@@ -17,6 +17,11 @@ const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
 const maxBodyBytes = 12_000;
 const publicFiles = {
+  '/library':['library.html','text/html; charset=utf-8'],
+  '/library.html':['library.html','text/html; charset=utf-8'],
+  '/library.css':['library.css','text/css; charset=utf-8'],
+  '/library.mjs':['library.mjs','text/javascript; charset=utf-8'],
+  '/journey/heritage.mjs':['journey/heritage.mjs','text/javascript; charset=utf-8'],
   '/reading.webp': ['reading.webp', 'image/webp'],
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],

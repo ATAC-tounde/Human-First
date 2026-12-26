@@ -33,9 +33,9 @@ test('i18n: only non-personal FR/EN string is stored; disabled browser storage i
  assert.equal(savedLanguage(blocked),null);
  assert.equal(rememberLanguage('en',blocked),false);
 });
-test('i18n: all six application pages and navigable aliases accept propagated locale',()=>{
+test('i18n: all seven application pages and navigable aliases accept propagated locale',()=>{
  for(const path of ['/', '/index.html','/focus','/focus.html','/learn','/learn.html',
-  '/decide','/decide.html','/journey','/journey.html','/studio','/studio.html']){
+  '/decide','/decide.html','/journey','/journey.html','/studio','/studio.html','/library','/library.html']){
   assert.ok(UI_PATHS.has(path));
   assert.equal(localizeHref(path,'en'),path+'?lang=en');
   assert.equal(localizeHref(path+'?lang=fr#learning','en'),path+'?lang=en#learning');
@@ -86,8 +86,8 @@ test('i18n: storage getter throwing SecurityError cannot break an application at
   else delete globalThis.localStorage;
  }
 });
-test('i18n: all actual page links propagate the preference across the six pillar destinations',async()=>{
- const pages=['index.html','focus.html','learn.html','decide.html','journey.html','studio.html'];
+test('i18n: all actual page links propagate the preference across the seven application destinations',async()=>{
+ const pages=['index.html','focus.html','learn.html','decide.html','journey.html','studio.html','library.html'];
  const storage=memoryStore();
  const seen=new Set();
  for(const page of pages){
@@ -110,7 +110,7 @@ test('i18n: all actual page links propagate the preference across the six pillar
    }
   }
  }
- for(const dest of ['/','/focus','/learn','/decide','/journey','/studio'])
+ for(const dest of ['/','/focus','/learn','/decide','/journey','/studio','/library'])
   assert.ok(seen.has(dest),'Navigation to '+dest+' must exist and retain EN');
 });
 test('i18n: Studio model-generated validation diagnostics and prefixes are fully localized',()=>{

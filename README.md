@@ -4,6 +4,13 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Bibliothèque de savoirs et transmission · V1.6 alpha
+
+- Ouvrir `/library` depuis la navigation commune. Douze fiches de lecture originales FR/EN sont réparties entre mémoire et transmission, sciences du quotidien, coopération et avenir, savoirs durables et numériques.
+- Rechercher par thème ou mots-clés, ouvrir une fiche, agrandir le texte et imprimer une activité individuelle ou à partager hors écran.
+- Le lien « Charger ce parcours » ajoute le référentiel correspondant dans Mon parcours, sans créer de profil ni contourner la confirmation 18+. Les quatre nouveaux packs restent optionnels et utilisent le même moteur de parcours, le Studio et la reprise portable.
+- Les cinq bibliothèques précédentes restent disponibles. Les nouveaux contenus sont des supports non certifiés, sans revue experte indépendante. Aucun compte, service d’IA, profil de mineur ou enregistrement de réponse n’est ajouté.
+
 ## Utiliser les ateliers du quotidien · V1.5 alpha
 
 Depuis l’accueil, **Essayer un atelier du quotidien** ouvre trois ateliers en français et en anglais. Après la confirmation 18+, choisis de transmettre un savoir-faire, de vérifier un message partagé ou de répartir l’usage d’une salle de quartier. Chaque atelier propose une situation, quatre consignes et une fiche imprimable avec une activité à refaire ailleurs. **Composer mon propre parcours** donne accès au programme personnalisable.
