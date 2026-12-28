@@ -40,14 +40,14 @@ test('V1.7: occupation search is accent-insensitive and youth resources never co
   }
  }
  assert.ok(filterLibraries('ingénierie','fr').some(lib=>lib.id==='engineering-systems'));
- assert.equal(filterLibraries('','en').length,18);
+ assert.equal(filterLibraries('','en').length,19);
 });
 
 test('V1.7: complete archive captures the exact content and checksums, and is readable in independent plain text',async()=>{
  const payload=fixture(),raw=await makeArchive(payload,'2026-12-28T15:00:00.000Z');
  const decoded=await restoreArchive(raw);
  assert.deepEqual(decoded.content,payload);
- assert.deepEqual(decoded.stats,{packs:22,skills:99,themes:12,sheets:36});
+ assert.deepEqual(decoded.stats,{packs:23,skills:123,themes:12,sheets:36,education:48});
  assert.equal(decoded.sha256.length,64);assert.ok(Buffer.byteLength(raw)<MAX_ARCHIVE_BYTES);
  const text=readableArchive(decoded.content,decoded);
  assert.ok(text.includes(decoded.sha256)&&text.includes(decoded.createdAt));
@@ -88,7 +88,7 @@ test('V1.7: personal packs are added atomically, preserved exactly and recoverab
  const restored=await restoreArchive(await makeArchive(extended));
  const recovered=prepareArchiveJourney(restored.content);
  assert.ok(recovered.registry.paths.has('mon-exemple.premier-parcours'));
- assert.equal(recovered.optionalPacks.length,19);
+ assert.equal(recovered.optionalPacks.length,20);
  const profile={adult:true,locale:'fr',pathId:'mon-exemple.premier-parcours',stage:'work',minutesPerWeek:60};
  const program=buildJourney(recovered.registry,profile);
  assert.ok(program.plan.some(x=>x.skillId==='mon-exemple.observer'));

@@ -17,6 +17,12 @@ export function offlineArchiveHtml(payload,manifest=null){
    pair('Description',theme.summary)+pair('Secteurs / Sectors',theme.occupations)+
    '<h3>Activités par public / Activities by audience</h3>'+payload.stages.map(stage=>pair(stage.label.fr+' / '+stage.label.en,theme.activities[stage.id])).join('')+
    theme.sheets.map(sheet=>'<article><h3>'+escape(sheet.title.fr)+' <small lang="en">'+escape(sheet.title.en)+'</small></h3>'+meta('ID',sheet.id)+Object.entries(fields).map(([field,label])=>pair(label,sheet[field])).join('')+'</article>').join('')})),
+  ...(payload.education?.levels??[]).map(level=>({title:level.label,kind:'education@'+payload.education.version+' · '+level.id,body:
+   meta('Mode',level.guided?'Activité hors écran accompagnée / Guided off-screen activity':'Adulte / Adult')+
+   meta('Durée indicative / Suggested duration',level.minutes+' min')+
+   payload.education.resources.filter(card=>card.level===level.id).map(card=>'<article><h3>'+escape(card.title.fr)+' <small lang="en">'+escape(card.title.en)+'</small></h3>'+
+    meta('ID',card.id)+pair('Matière / Subject',payload.education.subjects.find(subject=>subject.id===card.subject).label)+
+    Object.entries({goal:'Objectif / Goal',question:'Questionner / Question',activity:'Activité / Activity',check:'Vérifier / Check',share:'Transmettre / Share'}).map(([field,label])=>pair(label,card[field])).join('')+'</article>').join('')})),
   ...payload.packs.map(({role,pack})=>({title:pack.title,kind:pack.id+'@'+pack.version+' ('+role+')',body:
    (pack.hfStudio?json('Provenance',pack.hfStudio):'')+
    pack.competencies.map(skill=>'<article><h3>'+escape(skill.title.fr)+' <small lang="en">'+escape(skill.title.en)+'</small></h3>'+meta('ID',skill.id)+pair('Objectif / Goal',skill.outcome)+meta('Prérequis / Prerequisites',skill.requires.join(', '))+meta('Mots-clés / Tags',skill.tags.join(', '))+

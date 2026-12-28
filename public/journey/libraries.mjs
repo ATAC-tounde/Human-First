@@ -8,6 +8,7 @@ import {everydayPack} from './everyday.mjs';
 import {knowledgePacks} from './heritage.mjs';
 import {sectorPacks} from './atlas.mjs';
 import {professionalPack} from './professions.mjs';
+import {educationPack} from './education.mjs';
 const pair=(fr,en)=>({fr,en});
 const skill=(pack,id,title,outcome,tags,requires,steps,contexts={})=>({
  id:pack+'.'+id,title:pair(...title),outcome:pair(...outcome),tags,requires,
@@ -152,7 +153,8 @@ export const starterLibraries=Object.freeze([
  },['Une méthode simple pour passer d’une intention à des actions vérifiables.','A simple approach for turning intentions into verifiable action.']),
  library(everydayPack,[everydayPack.pathways[0].summary.fr,everydayPack.pathways[0].summary.en]),
  ...[...knowledgePacks,...sectorPacks].map(pack=>library(pack,[pack.pathways[0].summary.fr,pack.pathways[0].summary.en])),
- library(professionalPack,['Découvrir des métiers, pratiquer et transmettre des savoir-faire à travers des situations fictives.','Explore professions, practise and pass on skills through fictional cases.'])
+ library(professionalPack,['Découvrir des métiers, pratiquer et transmettre des savoir-faire à travers des situations fictives.','Explore professions, practise and pass on skills through fictional cases.']),
+ library(educationPack,['Approfondir six matières en reprise d’études, études supérieures, formation professionnelle et transmission.','Develop six subject areas through adult return to learning, higher education, vocational training and lifelong sharing.'])
 ]);
 
 

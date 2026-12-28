@@ -1,0 +1,41 @@
+# Human First : feuille de route de consolidation
+
+Objectif : rendre le patrimoine des savoirs transmissible, consultable et restaurable,
+en préservant l'autonomie de pensée. Les livrables techniques ne confèrent pas un
+statut de certification ou d'étude scientifique. L'inclusion interactive des
+mineurs, la qualification officielle des parcours et la validation indépendante
+restent des portes de décision humaines.
+
+| Lot | Livrable technique et recette attendue | État |
+|---|---|---|
+| V1.8 — Professions | 36 métiers, recherche par domaine et modalité, liens directs, export HTML autonome | Déployé et vérifié |
+| V1.9 — Éducation | Fiches progressives sur huit situations éducatives et six matières ; impression individuelle et par sélection ; parcours adultes ; archive exacte avec lecture des anciennes versions | Recette V1.9 réussie : 179 tests, navigateur 320–1366 px, impression 1 et 6 pages, reprise v1/v2, lecture HTML hors connexion |
+| V2.0 — Continuité | Conservation des contenus des quatre piliers et du catalogue, procédure de reprise et vérification de copies, export indépendant et test de restauration historique | À faire |
+| V2.1 — Qualité du patrimoine | Identifiants, provenance, versions, état éditorial, signalements et journal des corrections/révisions, sans publication non validée | À faire |
+| V2.2 — Accessibilité et internationalisation | Navigation cohérente, tests clavier/zoom/taille écran, choix de langue persistant et architecture permettant l'ajout de langues sans écrasement des originaux | À faire |
+| V2.3 — Mise en service maîtrisée | Contrôles de sécurité et d'intégrité, procédure d'incident et de maintenance, recette finale et état de préparation visible et honnête | À faire |
+
+## Méthode de clôture
+
+Pour chaque lot : spécification avec critères de passage, développement, tests
+automatisés, vérification au navigateur (ordinateur et mobile), fusion GitHub,
+contrôle de la version publique et mise à jour des preuves. Ne pas modifier sans
+versionner un référentiel déjà conservé dans les portfolios ou archives.
+Le travail technique est terminé lorsque tous les lots ont une recette réussie
+ou une dépendance humaine/externe précisément documentée.
+
+## Portes externes non substituables
+
+- Relecture indépendante des connaissances, traductions, illustrations et activités
+  ; validation de la pertinence locale et des droits de réutilisation.
+- Qualifications et programmes officiels : cartographie par territoire, autorisation
+  et version des sources ; aucune équivalence supposée.
+- Mineurs : supports uniquement imprimables, sous responsabilité d'adultes ; un
+  service interactif pour mineurs demanderait une analyse de risques, une revue
+  pédagogique et des garanties supplémentaires.
+- Recherche scientifique : protocole, comité compétent et infrastructure distincte
+  avant toute collecte et toute expérimentation.
+- Accessibilité : audit humain avec utilisateurs en situation de handicap.
+- Pérennité : propriétaire éditorial, responsable de reprise et copie indépendante
+  réellement réalisée et régulièrement testée ; aucune déclaration de sauvegarde
+  sur un autre système tant qu'elle n'a pas été vérifiée.

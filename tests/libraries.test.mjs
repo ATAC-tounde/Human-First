@@ -7,12 +7,12 @@ import {addStarterLibrary} from '../public/journey/library-manager.mjs';
 import {createRegistry,buildJourney,exportPortfolio,importPortfolio} from '../public/journey/engine.mjs';
 import {importForEditing,validateDocument} from '../public/studio/model.mjs';
 
-test('The eighteen bilingual one-click libraries extend the existing curriculum',()=>{
- assert.deepEqual(starterLibraries.map(item=>item.id),['digital','data-literacy','health-literacy','projects','everyday','living-memory','everyday-science','shared-future','lasting-knowledge','land-food','craft-industry','care-community','enterprise-operations','education-language','arts-media','engineering-systems','daily-civic','professional-atlas']);
+test('The nineteen bilingual one-click libraries extend the existing curriculum',()=>{
+ assert.deepEqual(starterLibraries.map(item=>item.id),['digital','data-literacy','health-literacy','projects','everyday','living-memory','everyday-science','shared-future','lasting-knowledge','land-food','craft-industry','care-community','enterprise-operations','education-language','arts-media','engineering-systems','daily-civic','professional-atlas','education-adult']);
  assert.equal(new Set(starterLibraries.map(item=>item.id)).size,starterLibraries.length);
  const registry=createRegistry([...installedPacks,...starterLibraries.map(item=>item.pack)]);
  assert.equal(registry.manifests.length,installedPacks.length+starterLibraries.length);
- assert.equal(registry.paths.size,58);
+ assert.equal(registry.paths.size,82);
  for(const lib of starterLibraries){
   assert.equal(lib.origin,'human-first-demonstration');
   assert.equal(lib.audience,'18+');

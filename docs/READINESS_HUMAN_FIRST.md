@@ -1,6 +1,6 @@
 # Human First — préparation à un usage durable
 
-## V1.8 alpha : métiers, formation et patrimoine pédagogique
+## V1.9 alpha : éducation, métiers et patrimoine pédagogique
 
 Le patrimoine (contenus versionnés) est distinct de la progression (portfolio et coffre chiffré). On ne mesure pas ni ne prétend sauvegarder l'intelligence biologique d'un individu. On conserve les savoirs explicites, les raisonnements, les méthodes, les exemples, les langues et les savoir-faire transmissibles, sans rendre une personne dépendante de la plateforme.
 
@@ -8,6 +8,7 @@ Le patrimoine (contenus versionnés) est distinct de la progression (portfolio e
 
 - Référentiel extensible par identifiants stables de domaine, compétence et version. L'atlas actuel recense 12 grands domaines, 36 fiches FR/EN, 6 situations d'âge et 72 adaptations. Il s'agit de semences, pas d'une classification exhaustive de tous les métiers.
 - Une première collection originale couvre 36 métiers (3 par domaine) et 108 situations par modalité (découverte, pratique, transmission), sans correspondance officielle avec un diplôme ou une profession réglementée. Une phase ultérieure doit cartographier les qualifications, territoires, niveaux scolaires, métiers émergents et savoirs informels sur des référentiels publics dont les licences auront été vérifiées. Les correspondances multi-domaines doivent rester explicites.
+- V1.9 ajoute 48 fiches originales (8 situations éducatives × 6 matières) et 24 parcours pour les adultes. Les 24 fiches guidées ne sont pas intégrées dans le moteur interactif. Les situations constituent des repères de conception, non des programmes scolaires officiels, ni une équivalence de diplôme. Durées indicatives et choix de rythme libre ; activités fictives, hors écran et imprimables individuellement ou par sélection.
 - Pour chaque domaine : notions, faits vérifiables, exemples, pratiques hors écran, transfert, provenance, date, niveau de validation, corrections, nouvelles versions. Une source orale ne devient pas automatiquement un fait démontré.
 - Les activités pour mineurs sont à destination de l'adulte accompagnant, non des comptes enfants. Pas d'évaluation cognitive, de profilage ni de collecte de réponses. La mise en service interactive pour mineurs est un chantier distinct nécessitant des garanties, des tests et une revue indépendante.
 
@@ -15,7 +16,9 @@ Le patrimoine (contenus versionnés) est distinct de la progression (portfolio e
 
 `hf.knowledge.archive.v1` est un objet JSON UTF-8 : schéma, date, producteur déclaré, avertissement, payload (étapes de vie, thèmes et packs versionnés avec rôle), digest SHA-256. Le digest couvre l'objet sans `sha256`, sérialisé avec clés d'objet triées et ordre des tableaux conservé. C'est une vérification d'intégrité sémantique, pas une signature ni une preuve de vérité.
 
-L'archive conserve les 4 packs de base et 18 bibliothèques intégrées de V1.8 (99 compétences et 58 parcours au total), ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT et le HTML autonome bilingues permettent la lecture indépendante d'un logiciel propriétaire. Le HTML ne contient aucun script ni ressource distante ; il n’est pas un format de restauration. Le JSON des versions antérieures demeure consultable et vérifiable sans substitution de contenus. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus : conserver séparément une copie versionnée du dépôt et des actifs. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
+Le schéma hf.knowledge.archive.v2 étend ce format avec le catalogue éducatif versionné, les niveaux et leurs modes guidés, les matières et les 48 ressources. Une validation stricte vérifie que chaque fiche existe et que les 24 parcours adultes correspondent exactement à leur projection ; aucune fiche guidée n’est projetée. Les archives v1 restent acceptées avec leur schéma original.
+
+L’archive actuelle conserve les 4 packs de base et 19 bibliothèques intégrées de V1.9 (123 compétences et 82 parcours au total), ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT et le HTML autonome bilingues permettent la lecture indépendante d'un logiciel propriétaire. Le HTML ne contient aucun script ni ressource distante ; il n’est pas un format de restauration. Le JSON des versions antérieures demeure consultable et vérifiable sans substitution de contenus. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus : conserver séparément une copie versionnée du dépôt et des actifs. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
 
 - Télécharger JSON + HTML ou TXT, vérifier leur lecture, garder au moins deux copies sur supports distincts et une copie géographiquement séparée lorsque possible. Tester régulièrement la restauration et conserver les anciennes versions.
 - Importer JSON dans Bibliothèque : validation structurelle, contrôle d'empreinte, lecture isolée, extraction des packs exacts, aucun remplacement ni publication automatique.
