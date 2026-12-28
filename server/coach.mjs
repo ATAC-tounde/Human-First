@@ -3,7 +3,7 @@
 const endpoint='https://api.groq.com/openai/v1/chat/completions';
 const model='openai/gpt-oss-20b';
 const maxTurns=2;
-export function coachSettings(){return {enabled:process.env.HF_AI_ENABLED==='1' && Boolean(process.env.GROQ_API_KEY),provider:'Groq',model,limit:maxTurns,personalDataWarning:true};}
+export function coachSettings(){return {enabled:!process.env.VERCEL&&process.env.NODE_ENV!=='production'&&process.env.HF_AI_ENABLED==='1' && Boolean(process.env.GROQ_API_KEY),provider:'Groq',model,limit:maxTurns,personalDataWarning:true};}
 export function heuristicQuestion(locale,exercise){
  return locale==='en' ? `Which assumption in your reasoning would be most useful to test for “${exercise.title}”?` : `Quelle hypothèse de ton raisonnement faudrait-il vérifier en premier pour « ${exercise.title} » ?`;
 }

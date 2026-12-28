@@ -213,3 +213,12 @@ body.large-reading .other-pathway p{font-size:20px;line-height:1.7}
 .translation-filter input{width:20px;height:20px;flex-shrink:0}
 body.large-reading .translation-supplement dd{font-size:20px;line-height:1.7}
 @media print{.translation-controls,.translation-filter{display:none!important}.translation-supplement{background:white;border-color:#aaa;break-inside:avoid;padding:2mm;margin:3mm 0}.translation-supplement dd{font-size:10pt;line-height:1.35}}
+.readiness{margin:38px 0 25px;scroll-margin-top:12px}
+.readiness>p{max-width:88ch}
+.readiness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:17px 0}
+.readiness-grid>div{border:1px solid var(--line);border-radius:10px;padding:17px;background:#fff}
+.readiness-grid h3{margin:0 0 10px;color:#234635;font-size:17px}
+.readiness-grid ul{padding-left:20px;margin:0;color:#435e4b;line-height:1.55}
+.readiness-grid li+li{margin-top:7px}
+@media(max-width:620px){.readiness-grid{grid-template-columns:1fr}}
+@media print{.readiness{display:none!important}}

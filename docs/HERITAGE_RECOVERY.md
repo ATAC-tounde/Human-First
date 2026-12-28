@@ -51,7 +51,7 @@ analyse complète des secrets : vérifier le dépôt avant diffusion.
    exécution du code archivé). Examiner le rapport.
 3. Extraire source.zip **de provenance vérifiée** dans un nouveau dossier.
 4. Avec Node.js >=20, exécuter npm run check, puis npm start ; vérifier
-   /api/health, les pages et les fonctionnalités adaptées au contexte.
+   /api/health, les pages et les fonctionnalités adaptées au contexte. Depuis V2.3, en configuration de production de test avec clé éphémère locale, exécuter également `npm run release:verify -- http://127.0.0.1:4173`.
 5. Ouvrir knowledge.html sans réseau et importer knowledge.json dans la
    bibliothèque ; reconstruire séparément, dans une séance vide, les
    référentiels compatibles dans Mon parcours.

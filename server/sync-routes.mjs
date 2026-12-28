@@ -3,13 +3,8 @@
  * disabled on Vercel ephemeral functions. Not a replacement for real accounts.
  */
 import {createEncryptedSyncStore,SYNC_MAX_ENVELOPE,validateSyncKey} from './sync-store.mjs';
-const headers={
- 'Cache-Control':'no-store',
- 'X-Content-Type-Options':'nosniff',
- 'Referrer-Policy':'no-referrer',
- 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'",
- 'X-Frame-Options':'DENY'
-};
+import {commonHeaders,secureTransport,sameOrigin,isLoopback} from './request-policy.mjs';
+const headers={...commonHeaders,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
 let activeStore,configuredDirectory;
 export function syncConfigured(env=process.env){
  return env.HF_SYNC_ENABLED==='1'&&Boolean(env.HF_SYNC_STORAGE_DIR)&&!env.VERCEL;
@@ -34,26 +29,10 @@ export function secureRequest(req){
  // IPv6 host literals carry colons inside brackets; parse the optional port
  // only after the closing bracket. Never trust Host without socket checks.
  const hostname=host.startsWith('[')?host.slice(0,host.indexOf(']')+1):host.split(':')[0];
- const loopback=value=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(value);
  const local=(hostname==='localhost'||hostname==='127.0.0.1'||hostname==='[::1]')&&
-  loopback(req.socket.remoteAddress)&&loopback(req.socket.localAddress);
+  isLoopback(req.socket?.remoteAddress)&&isLoopback(req.socket?.localAddress);
  if(local&&!process.env.VERCEL)return true;
- if(req.socket.encrypted)return true;
- // Only enable TRUST_PROXY behind a trusted reverse proxy that strips spoofed
- // forwarding headers on untrusted connections.
- const trustedAddress=process.env.HF_SYNC_TRUSTED_PROXY_ADDRESS;
- const trustedPeer=loopback(req.socket.remoteAddress)||
-  (Boolean(trustedAddress)&&req.socket.remoteAddress===trustedAddress);
- return process.env.TRUST_PROXY==='1'&&trustedPeer&&
-  req.headers['x-forwarded-proto']==='https';
-}
-function sameOrigin(req){
- const origin=req.headers.origin;
- if(!origin)return true; // Script/curl clients still need the 256-bit private key.
- try{
-  const o=new URL(origin);
-  return o.host===req.headers.host&&['http:','https:'].includes(o.protocol);
- }catch{return false;}
+ return secureTransport(req);
 }
 function precondition(req){
  const newer=req.headers['if-none-match'],matching=req.headers['if-match'];

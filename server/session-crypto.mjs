@@ -1,6 +1,7 @@
 // Stateless, authenticated session for ephemeral demonstrations behind serverless proxies.
 // Never persist user text inside this cookie or any server-side database.
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import {secureTransport} from './request-policy.mjs';
 
 export const ttlMs = 2 * 60 * 60 * 1000;
 const aad = Buffer.from('human-first/think-first/demo/v1');
@@ -20,10 +21,7 @@ if (configured) {
 export function sessionReady() { return Boolean(key); }
 
 export function useSecureSessionCookie(req) {
-  // Vercel terminates HTTPS before a request reaches this function.
-  if (process.env.VERCEL) return true;
-  return Boolean(req.socket?.encrypted) ||
-    (process.env.TRUST_PROXY === '1' && req.headers['x-forwarded-proto'] === 'https');
+  return secureTransport(req);
 }
 
 export function sealSession(payload) {

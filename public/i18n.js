@@ -57,7 +57,8 @@ const englishSelectors = {
   '.workspace-aside .aside-small':'This is a teaching demonstration, not a scientific assessment or data collection for research.',
   '.footer-brand span':'Learning to think for ourselves, together.',
   '.site-footer>p:nth-child(2)':'Experimental demo · 18+ · No account · No analytics tracking',
-  '.footer-right':'Made for people, not for screen time. <span>© 2026 HUMAN FIRST</span>'
+  '.footer-right':'Made for people, not for screen time. <span>© 2026 HUMAN FIRST</span>',
+  '#readiness-link':'Platform readiness'
 };
 const englishAttributes = {
   '#brand-link': {'aria-label':'HUMAN FIRST, back to home'},
