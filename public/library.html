@@ -53,6 +53,7 @@
         <p data-copy="preserveIntro">Conserve une copie locale du catalogue et des référentiels, indépendante du site. L’archive JSON contient les versions, les textes bilingues et une empreinte SHA-256 ; le fichier TXT reste lisible sans Human First.</p>
         <div class="archive-actions">
           <button type="button" class="hf-action hf-action--primary" id="archive-download" data-copy="archiveDownload">Télécharger l’archive JSON</button>
+          <button type="button" class="hf-action hf-action--secondary" id="archive-html" data-copy="archiveHtml">Bibliothèque hors ligne (HTML)</button>
           <button type="button" class="hf-action hf-action--secondary" id="archive-text" data-copy="archiveText">Télécharger la version texte</button>
           <button type="button" class="hf-action hf-action--secondary" id="archive-return" hidden data-copy="archiveReturn">Revenir au catalogue actuel</button>
         </div>
@@ -64,10 +65,17 @@
         <p id="archive-status" role="status" aria-live="polite"></p>
         <p id="archive-mode" hidden role="status"></p>
       </details>
+      <div class="library-views">
+        <div class="view-switch" role="group" aria-label="Explorer la bibliothèque" id="view-switch">
+          <button type="button" id="domain-tab" aria-controls="domain-view" aria-pressed="true" data-copy="domainTab">Domaines et étapes de vie</button>
+          <button type="button" id="career-tab" aria-controls="metiers" aria-pressed="false" data-copy="careerTab">Métiers et formations</button>
+        </div>
+        <button type="button" class="hf-action hf-action--secondary" id="large-text" aria-pressed="false" data-copy="largeText">Agrandir le texte</button>
+      </div>
+      <div id="domain-view">
       <section class="library-controls" aria-labelledby="catalog-title">
         <div class="library-controls-heading">
           <h2 id="catalog-title" data-copy="catalog">Explorer les fiches</h2>
-          <button type="button" class="hf-action hf-action--secondary" id="large-text" aria-pressed="false" data-copy="largeText">Agrandir le texte</button>
         </div>
         <div class="library-fields">
           <label><span data-copy="search">Rechercher</span><input id="sheet-search" type="search" maxlength="120" placeholder="Ex. mémoire, mesure, partage" autocomplete="off"></label>
@@ -86,6 +94,25 @@
         <h2 id="more-title" data-copy="moreTitle">Autres bibliothèques de parcours</h2>
         <p class="group-summary" data-copy="moreIntro">Charge directement ces référentiels dans Mon parcours.</p>
         <div id="other-pathway-list" class="other-pathway-list"></div>
+      </section>
+      </div>
+      <section id="metiers" aria-labelledby="career-title" hidden>
+        <div class="library-controls">
+          <div class="library-controls-heading"><h2 id="career-title" data-copy="careerTitle">Découvrir, pratiquer, transmettre</h2></div>
+          <p class="group-summary" data-copy="careerIntro">Explore des métiers à travers des situations concrètes, puis approfondis une compétence.</p>
+          <div class="library-fields">
+            <label><span data-copy="careerSearch">Rechercher un métier</span><input id="career-search" type="search" maxlength="120" autocomplete="off"></label>
+            <label><span data-copy="theme">Domaine ou secteur</span><select id="career-domain"></select></label>
+            <label><span data-copy="careerLevel">Modalité d’apprentissage</span><select id="career-level"></select></label>
+            <button type="button" id="career-clear" class="hf-action hf-action--secondary" data-copy="clear" hidden>Effacer les filtres</button>
+          </div>
+          <p class="career-guidance" id="career-guidance" data-copy="careerGuidance">Exemples fictifs, sans diplôme ni certification. Découverte hors écran accompagnée pour les adolescents ; parcours interactifs réservés aux adultes.</p>
+          <p id="career-minor" class="stage-note" hidden data-copy="careerMinor">Public jeune sélectionné : découverte accompagnée uniquement.</p>
+          <p id="career-count" role="status" aria-live="polite"></p>
+        </div>
+        <section class="knowledge-group career-results" aria-labelledby="career-title"><div class="sheet-grid" id="career-results"></div></section>
+        <p id="career-empty" hidden data-copy="empty">Aucun résultat.</p>
+        <button type="button" id="career-more" class="hf-action hf-action--secondary" data-copy="careerMore" hidden>Voir plus de métiers</button>
       </section>
       <section class="library-footnote" aria-labelledby="about-title">
         <h2 id="about-title" data-copy="aboutTitle">À propos des fiches</h2>

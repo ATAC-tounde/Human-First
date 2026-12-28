@@ -83,7 +83,7 @@ test('V1.6: all public assets have explicit local routes and Vercel has the libr
  const html=await readFile(new URL('../public/library.html',import.meta.url),'utf8');
  for(const id of ['sheet-search','theme-filter','large-text','clear-filters','knowledge-results','sheet-count','knowledge-empty','other-pathway-list'])assert.ok(html.includes('id="'+id+'"'));
  const journey=await readFile(new URL('../public/journey/app.mjs',import.meta.url),'utf8');
- assert.match(journey,/activatePack\(added\.optionalPacks\.at\(-1\),added\.registry,added\.library\.pack\.pathways\[0\]\.id,\{generatePath:false\}\)/);
+ assert.match(journey,/activatePack\(added\.optionalPacks\.at\(-1\),added\.registry,requestedStarterPath\(location\.search,preselectedLibrary\)\.id,\{generatePath:false\}\)/);
  const js=await readFile(new URL('../public/library.mjs',import.meta.url),'utf8');
  assert.doesNotMatch(js,/innerHTML|fetch\(|localStorage|sessionStorage/);
 });

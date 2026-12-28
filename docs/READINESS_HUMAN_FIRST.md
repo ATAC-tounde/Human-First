@@ -1,13 +1,13 @@
 # Human First — préparation à un usage durable
 
-## V1.7 alpha : socle de patrimoine pédagogique
+## V1.8 alpha : métiers, formation et patrimoine pédagogique
 
 Le patrimoine (contenus versionnés) est distinct de la progression (portfolio et coffre chiffré). On ne mesure pas ni ne prétend sauvegarder l'intelligence biologique d'un individu. On conserve les savoirs explicites, les raisonnements, les méthodes, les exemples, les langues et les savoir-faire transmissibles, sans rendre une personne dépendante de la plateforme.
 
 ### Architecture de couverture
 
 - Référentiel extensible par identifiants stables de domaine, compétence et version. L'atlas actuel recense 12 grands domaines, 36 fiches FR/EN, 6 situations d'âge et 72 adaptations. Il s'agit de semences, pas d'une classification exhaustive de tous les métiers.
-- Une phase de travail ultérieure doit cartographier les professions, qualifications, territoires, niveaux scolaires, métiers émergents et savoirs informels sur des référentiels publics dont les licences auront été vérifiées. Les correspondances multi-domaines doivent rester explicites.
+- Une première collection originale couvre 36 métiers (3 par domaine) et 108 situations par modalité (découverte, pratique, transmission), sans correspondance officielle avec un diplôme ou une profession réglementée. Une phase ultérieure doit cartographier les qualifications, territoires, niveaux scolaires, métiers émergents et savoirs informels sur des référentiels publics dont les licences auront été vérifiées. Les correspondances multi-domaines doivent rester explicites.
 - Pour chaque domaine : notions, faits vérifiables, exemples, pratiques hors écran, transfert, provenance, date, niveau de validation, corrections, nouvelles versions. Une source orale ne devient pas automatiquement un fait démontré.
 - Les activités pour mineurs sont à destination de l'adulte accompagnant, non des comptes enfants. Pas d'évaluation cognitive, de profilage ni de collecte de réponses. La mise en service interactive pour mineurs est un chantier distinct nécessitant des garanties, des tests et une revue indépendante.
 
@@ -15,12 +15,12 @@ Le patrimoine (contenus versionnés) est distinct de la progression (portfolio e
 
 `hf.knowledge.archive.v1` est un objet JSON UTF-8 : schéma, date, producteur déclaré, avertissement, payload (étapes de vie, thèmes et packs versionnés avec rôle), digest SHA-256. Le digest couvre l'objet sans `sha256`, sérialisé avec clés d'objet triées et ordre des tableaux conservé. C'est une vérification d'intégrité sémantique, pas une signature ni une preuve de vérité.
 
-L'archive conserve les 4 packs de base et 17 bibliothèques intégrées de V1.7, ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT bilingue permet la lecture indépendante d'un logiciel propriétaire. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus : conserver séparément une copie versionnée du dépôt et des actifs. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
+L'archive conserve les 4 packs de base et 18 bibliothèques intégrées de V1.8 (99 compétences et 58 parcours au total), ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT et le HTML autonome bilingues permettent la lecture indépendante d'un logiciel propriétaire. Le HTML ne contient aucun script ni ressource distante ; il n’est pas un format de restauration. Le JSON des versions antérieures demeure consultable et vérifiable sans substitution de contenus. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus : conserver séparément une copie versionnée du dépôt et des actifs. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
 
-- Télécharger JSON + TXT, vérifier leur lecture, garder au moins deux copies sur supports distincts et une copie géographiquement séparée lorsque possible. Tester régulièrement la restauration et conserver les anciennes versions.
+- Télécharger JSON + HTML ou TXT, vérifier leur lecture, garder au moins deux copies sur supports distincts et une copie géographiquement séparée lorsque possible. Tester régulièrement la restauration et conserver les anciennes versions.
 - Importer JSON dans Bibliothèque : validation structurelle, contrôle d'empreinte, lecture isolée, extraction des packs exacts, aucun remplacement ni publication automatique.
 - Importer dans Mon parcours depuis une séance vide : comparaison stricte du contenu des packs de base, reconstruction du registre, refus en cas d'incompatibilité. Restaurer ensuite le portfolio (ou le coffre) séparément.
-- Avant toute diffusion d'un pack personnel, vérifier droits, autorisation, provenance, confidentialité et pertinence pour le public. Le JSON et le TXT ne sont pas chiffrés ; les informations privées restent dans le coffre séparé ou hors de l'archive.
+- Avant toute diffusion d'un pack personnel, vérifier droits, autorisation, provenance, confidentialité et pertinence pour le public. Le JSON, le HTML et le TXT ne sont pas chiffrés ; les informations privées restent dans le coffre séparé ou hors de l'archive.
 - Une version incompatible peut être consultée et ses packs récupérés ; ne jamais appliquer une correspondance automatique à des compétences historiques. Conserver un exécutable/source compatible et des tables d'équivalence revues.
 
 ## Critères de passage à un service public mature
