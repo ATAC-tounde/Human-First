@@ -21,6 +21,7 @@ const publicFiles = {
   '/library.html':['library.html','text/html; charset=utf-8'],
   '/library.css':['library.css','text/css; charset=utf-8'],
   '/library.mjs':['library.mjs','text/javascript; charset=utf-8'],
+  '/journey/education.mjs':['journey/education.mjs','text/javascript; charset=utf-8'],
   '/journey/professions.mjs':['journey/professions.mjs','text/javascript; charset=utf-8'],
   '/journey/offline-archive.mjs':['journey/offline-archive.mjs','text/javascript; charset=utf-8'],
   '/journey/atlas.mjs':['journey/atlas.mjs','text/javascript; charset=utf-8'],

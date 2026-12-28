@@ -68,6 +68,7 @@
       <div class="library-views">
         <div class="view-switch" role="group" aria-label="Explorer la bibliothèque" id="view-switch">
           <button type="button" id="domain-tab" aria-controls="domain-view" aria-pressed="true" data-copy="domainTab">Domaines et étapes de vie</button>
+          <button type="button" id="education-tab" aria-controls="education" aria-pressed="false" data-copy="educationTab">Éducation et apprentissage</button>
           <button type="button" id="career-tab" aria-controls="metiers" aria-pressed="false" data-copy="careerTab">Métiers et formations</button>
         </div>
         <button type="button" class="hf-action hf-action--secondary" id="large-text" aria-pressed="false" data-copy="largeText">Agrandir le texte</button>
@@ -113,6 +114,27 @@
         <section class="knowledge-group career-results" aria-labelledby="career-title"><div class="sheet-grid" id="career-results"></div></section>
         <p id="career-empty" hidden data-copy="empty">Aucun résultat.</p>
         <button type="button" id="career-more" class="hf-action hf-action--secondary" data-copy="careerMore" hidden>Voir plus de métiers</button>
+      </section>
+      <section id="education" aria-labelledby="education-title" hidden>
+        <div class="library-controls">
+          <div class="library-controls-heading"><h2 id="education-title" data-copy="educationTitle">Apprendre à chaque étape de la vie</h2></div>
+          <p class="group-summary" data-copy="educationIntro">Des activités à faire sur papier ou à transmettre oralement, de l’éveil à la formation continue.</p>
+          <div class="library-fields">
+            <label><span data-copy="educationLevel">Situation d’apprentissage</span><select id="education-level"></select></label>
+            <label><span data-copy="educationSubject">Matière</span><select id="education-subject"></select></label>
+            <label><span data-copy="search">Rechercher</span><input id="education-search" type="search" maxlength="120" autocomplete="off"></label>
+            <button type="button" id="education-clear" class="hf-action hf-action--secondary" data-copy="clear" hidden>Effacer les filtres</button>
+          </div>
+          <p class="career-guidance" data-copy="educationGuidance">Supports originaux, non certifiés ; les niveaux sont indicatifs. Pour les mineurs, les activités sont hors écran et accompagnées par un adulte.</p>
+          <p id="education-guided" class="stage-note" hidden data-copy="stageGuided"></p>
+          <div class="education-toolbar">
+            <p id="education-count" role="status" aria-live="polite"></p>
+            <button type="button" id="education-print" class="hf-action hf-action--secondary" data-copy="educationPrint">Imprimer les fiches affichées</button>
+          </div>
+        </div>
+        <section class="knowledge-group education-results" aria-labelledby="education-title"><div class="sheet-grid" id="education-results"></div></section>
+        <p id="education-empty" hidden data-copy="empty">Aucun résultat.</p>
+        <button type="button" id="education-more" class="hf-action hf-action--secondary" data-copy="educationMore" hidden>Voir plus de fiches</button>
       </section>
       <section class="library-footnote" aria-labelledby="about-title">
         <h2 id="about-title" data-copy="aboutTitle">À propos des fiches</h2>

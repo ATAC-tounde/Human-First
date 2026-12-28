@@ -1,15 +1,23 @@
+import {EDUCATION_PACK_ID,educationResources} from './journey/education.mjs';
 import {PROFESSIONAL_PACK_ID,professionalProfiles,professionalLevels,searchProfessions} from './journey/professions.mjs';
 import {offlineArchiveHtml} from './journey/offline-archive.mjs';
 import {searchAtlas,stageFor} from './journey/atlas.mjs';
-import {currentKnowledge,appendPersonalPacks,makeArchive,restoreArchive,readableArchive,MAX_ARCHIVE_BYTES,MAX_PACK_BYTES} from './journey/knowledge-archive.mjs';
+import {currentKnowledge,appendPersonalPacks,makeArchive,restoreArchive,readableArchive,schemaFor,MAX_ARCHIVE_BYTES,MAX_PACK_BYTES} from './journey/knowledge-archive.mjs';
 import {initialLanguage,syncLanguage} from './language.mjs';
 import {renderSiteHeader} from './ui/header.mjs';
 const $=id=>document.getElementById(id);
 let locale=initialLanguage(),live=currentKnowledge(),restored=null,originalArchive=null,liveArchiveRaw=null;
-let limit=3,careerLimit=6,careerView=location.hash==='#metiers',busy=false,status=null;
+let limit=3,careerLimit=6,educationLimit=6,activeView=location.hash==='#metiers'?'metiers':location.hash==='#education'?'education':'domains',busy=false,status=null;
 const view=()=>restored?.content??live;
 const copy={
- fr:{domainTab:'Domaines et étapes de vie',careerTab:'Métiers et formations',careerTitle:'Découvrir, pratiquer, transmettre',
+ fr:{educationTab:'Éducation et apprentissage',educationTitle:'Apprendre à chaque étape de la vie',
+ educationIntro:'Choisis une situation d’apprentissage et une matière. Pratique sur papier, à l’oral ou avec une personne volontaire.',
+ educationLevel:'Situation d’apprentissage',educationSubject:'Matière',educationAllLevels:'Toutes les situations',educationAllSubjects:'Toutes les matières',
+ educationPlaceholder:'Ex. lecture, proportion, création',educationGuidance:'Supports originaux non certifiés : niveaux indicatifs, sans équivalence de diplôme. Les mineurs bénéficient uniquement d’activités hors écran accompagnées par un adulte ; les parcours interactifs sont réservés aux adultes de 18 ans et plus.',
+ educationTime:n=>n+' min environ',educationGuided:'Activité accompagnée',educationAdult:'Activité pour adultes',educationCount:(n,m)=>n+' '+(n===1?'fiche affichée':'fiches affichées')+' sur '+m,
+ educationMore:'Voir plus de fiches',educationPrint:'Imprimer les fiches affichées',educationDetails:'Vérifier et transmettre',
+ educationQuestion:'Avant de commencer',educationTask:'Activité proposée',educationCheck:'Vérifier et adapter',educationShare:'Transmettre à son tour',
+ domainTab:'Domaines et étapes de vie',careerTab:'Métiers et formations',careerTitle:'Découvrir, pratiquer, transmettre',
  careerIntro:'Choisis un métier, puis explore une compétence à travers une situation concrète.',
  careerSearch:'Rechercher un métier',careerPlaceholder:'Ex. artisan, enseignant, qualité',careerLevel:'Modalité d’apprentissage',
  careerGuidance:'Situations fictives, sans équivalence de diplôme ni certification. Découverte hors écran accompagnée pour adolescents ; parcours interactifs réservés aux adultes de 18 ans et plus.',
@@ -43,11 +51,18 @@ const copy={
  working:'Vérification en cours…',downloaded:'Copie préparée pour téléchargement. Conserve-la sur plusieurs supports et teste sa restauration.',
  added:n=>n+' référentiel(s) personnel(s) ajouté(s) à la copie locale. Télécharge l’archive pour les conserver.',
  restored:'Archive restaurée en lecture isolée. Aucun parcours ou contenu n’a été installé.',
- archiveMode:(date,stats,hash)=>'Copie archivée du '+date+' · '+stats.packs+' référentiels · '+stats.sheets+' fiches · SHA-256 '+hash.slice(0,12)+'… Vérifie les droits et la pertinence des contenus avant transmission, surtout aux mineurs.',
+ archiveMode:(date,stats,hash)=>'Copie archivée du '+date+' · '+stats.packs+' référentiels · '+stats.sheets+ ' fiches'+(stats.education?' · '+stats.education+' activités éducatives':'')+' · SHA-256 '+hash.slice(0,12)+'… Vérifie les droits et la pertinence des contenus avant transmission, surtout aux mineurs.',
  returned:'Catalogue actuel rétabli. Ta copie originale n’a pas été modifiée.',
  failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
  },
- en:{domainTab:'Domains and life stages',careerTab:'Professions and training',careerTitle:'Discover, practise, share',
+ en:{educationTab:'Education and learning',educationTitle:'Learn at every stage of life',
+ educationIntro:'Choose a learning situation and a subject. Practise on paper, orally or with a willing participant.',
+ educationLevel:'Learning situation',educationSubject:'Subject',educationAllLevels:'All learning situations',educationAllSubjects:'All subjects',
+ educationPlaceholder:'E.g. reading, proportion, design',educationGuidance:'Original, non-certified resources: indicative levels, not diploma equivalence. Children and teenagers only receive adult-guided off-screen activities; interactive pathways remain reserved for adults aged 18 and over.',
+ educationTime:n=>'About '+n+' min',educationGuided:'Guided activity',educationAdult:'Adult activity',educationCount:(n,m)=>n+' of '+m+(m===1?' sheet shown':' sheets shown'),
+ educationMore:'Show more sheets',educationPrint:'Print displayed sheets',educationDetails:'Check and share',
+ educationQuestion:'Before you start',educationTask:'Suggested activity',educationCheck:'Check and adapt',educationShare:'Pass it on',
+ domainTab:'Domains and life stages',careerTab:'Professions and training',careerTitle:'Discover, practise, share',
  careerIntro:'Choose a profession, then explore a skill through a practical situation.',
  careerSearch:'Search professions',careerPlaceholder:'E.g. craft, teacher, quality',careerLevel:'Learning approach',
  careerGuidance:'Fictional scenarios, not diploma equivalence or certification. Guided off-screen discovery for teenagers; interactive pathways are for adults aged 18 and over.',
@@ -81,7 +96,7 @@ const copy={
  working:'Checking…',downloaded:'Copy prepared for download. Keep it on multiple media and test restoration.',
  added:n=>n+' personal framework(s) added to the local copy. Download an archive to preserve them.',
  restored:'Archive restored in an isolated reader. No pathway or content has been installed.',
- archiveMode:(date,stats,hash)=>'Archived copy from '+date+' · '+stats.packs+' frameworks · '+stats.sheets+' sheets · SHA-256 '+hash.slice(0,12)+'… Review rights and suitability before sharing, especially with minors.',
+ archiveMode:(date,stats,hash)=>'Archived copy from '+date+' · '+stats.packs+' frameworks · '+stats.sheets+ ' sheets'+(stats.education?' · '+stats.education+' educational activities':'')+' · SHA-256 '+hash.slice(0,12)+'… Review rights and suitability before sharing, especially with minors.',
  returned:'Current catalogue restored. Your original copy was not modified.',
  failed:'Operation rejected: the file is unreadable, too large, incomplete, incompatible or has an invalid digest. No current content was replaced.'
  }};
@@ -110,7 +125,7 @@ function printSheet(article){
  try{window.print();}catch(error){clearPrint();throw error;}
 }
 function clearPrint(){
- document.body.classList.remove('print-single');
+ document.body.classList.remove('print-single','print-education');
  for(const node of document.querySelectorAll('.print-target,.print-group'))node.classList.remove('print-target','print-group');
 }
 window.addEventListener('afterprint',clearPrint);
@@ -167,7 +182,7 @@ function renderOtherPathways(){
  const root=$('other-pathway-list'),publicIds=new Set(view().themes.map(g=>g.id));
  $('more-title').textContent=w(restored?'archiveMoreTitle':'moreTitle');$('other-pathways').querySelector('.group-summary').textContent=w(restored?'archiveMoreIntro':'moreIntro');
  root.replaceChildren();
- for(const entry of view().packs.filter(e=>!publicIds.has(e.pack.id)&&(e.pack.id!==PROFESSIONAL_PACK_ID||!professionalProfiles(view()).length)&&(e.role!=='base'||restored))){
+ for(const entry of view().packs.filter(e=>!publicIds.has(e.pack.id)&&(e.pack.id!==PROFESSIONAL_PACK_ID||!professionalProfiles(view()).length)&&(e.pack.id!==EDUCATION_PACK_ID||!view().education)&&(e.role!=='base'||restored))){
   const item=el('article','other-pathway'),title=el('h3',null,l(entry.pack.title));
   item.append(title);
   if(entry.role!=='library')item.append(el('p','occupation-label',w(entry.role==='base'?'basePack':'personalPack')));
@@ -175,15 +190,15 @@ function renderOtherPathways(){
  }
 }
 function careerGuided(){return Boolean(stageFor($('stage-filter').value)?.guided);}
-function setView(showCareers,{updateUrl=false}={}){
- const available=professionalProfiles(view()).length>0;
- careerView=Boolean(showCareers&&available);
- $('career-tab').hidden=!available;
- $('domain-tab').setAttribute('aria-pressed',String(!careerView));
- $('career-tab').setAttribute('aria-pressed',String(careerView));
- $('domain-view').hidden=careerView;$('metiers').hidden=!careerView;
- if(updateUrl){
-  const url=new URL(location.href);if(careerView)url.hash='metiers';else if(url.hash==='#metiers')url.hash='';
+function setView(request,{updateUrl=false}={}){
+ const careerAvailable=professionalProfiles(view()).length>0,educationAvailable=Boolean(view().education);
+ activeView=request==='metiers'&&careerAvailable?'metiers':request==='education'&&educationAvailable?'education':'domains';
+ $('career-tab').hidden=!careerAvailable;$('education-tab').hidden=!educationAvailable;
+ for(const [key,tab,section] of [['domains','domain-tab','domain-view'],['metiers','career-tab','metiers'],['education','education-tab','education']]){
+  $(tab).setAttribute('aria-pressed',String(activeView===key));$(section).hidden=activeView!==key;
+ }
+ if(updateUrl||(['#metiers','#education'].includes(location.hash)&&activeView==='domains')){
+  const url=new URL(location.href);if(activeView!=='domains')url.hash=activeView;else if(['#metiers','#education'].includes(url.hash))url.hash='';
   history.replaceState(null,'',url);
  }
 }
@@ -227,9 +242,9 @@ function renderCareers(){
 }
 function resetCareers(){careerLimit=6;$('career-search').value='';$('career-domain').value='all';$('career-level').value='school-return';}
 function careerChanged(){careerLimit=6;renderCareers();}
-$('domain-tab').addEventListener('click',()=>setView(false,{updateUrl:true}));
-$('career-tab').addEventListener('click',()=>{setView(true,{updateUrl:true});renderCareers();});
-window.addEventListener('hashchange',()=>{setView(location.hash==='#metiers');renderCareers();});
+$('domain-tab').addEventListener('click',()=>{setView('domains',{updateUrl:true});renderResults();});
+$('career-tab').addEventListener('click',()=>{setView('metiers',{updateUrl:true});renderResults();renderCareers();});
+window.addEventListener('hashchange',()=>{setView(location.hash.slice(1));renderResults();renderCareers();renderEducation();});
 $('career-search').addEventListener('input',careerChanged);
 $('career-domain').addEventListener('change',careerChanged);
 $('career-level').addEventListener('change',careerChanged);
@@ -237,6 +252,71 @@ $('career-clear').addEventListener('click',()=>{resetCareers();renderCareers();$
 $('career-more').addEventListener('click',()=>{
  const first=careerLimit;careerLimit+=6;renderCareers();
  const heading=$('career-results').querySelectorAll('h3')[first];if(heading){heading.tabIndex=-1;heading.focus();}
+});
+function setEducationOptions(){
+ const catalogue=view().education,level=$('education-level').value||'all',subject=$('education-subject').value||'all',guided=careerGuided();
+ const replace=(select,label,items,selected)=>{
+  const all=el('option',null,w(label));all.value='all';select.replaceChildren(all);
+  for(const item of items){const option=el('option',null,l(item.label));option.value=item.id;select.append(option);}
+  select.value=[...select.options].some(o=>o.value===selected)?selected:'all';
+ };
+ replace($('education-level'),'educationAllLevels',(catalogue?.levels??[]).filter(l=>!guided||l.guided),level);
+ replace($('education-subject'),'educationAllSubjects',catalogue?.subjects??[],subject);
+ $('education-search').placeholder=w('educationPlaceholder');
+}
+function educationAction(card){
+ const entry=view().packs.find(e=>e.pack.id===EDUCATION_PACK_ID);
+ if(restored||entry?.role!=='library')return entry?usePack(entry,l(card.title)):null;
+ const link=el('a','hf-action hf-action--primary',w('careerOpen'));
+ link.href='/journey?'+new URLSearchParams({library:EDUCATION_PACK_ID,path:card.pathId,context:card.levelInfo.context,lang:locale})+'#builder-title';
+ link.setAttribute('aria-label',w('careerOpen')+': '+l(card.title));return link;
+}
+function renderEducation(){
+ const level=$('education-level').value||'all',subject=$('education-subject').value||'all',query=$('education-search').value,guidedOnly=careerGuided();
+ const matches=educationResources(view(),{locale,level,subject,query,guidedOnly}),shown=matches.slice(0,educationLimit);
+ const open=new Set([...$('education-results').querySelectorAll('details[open]')].map(d=>d.closest('article').id));
+ const root=$('education-results'),fragment=document.createDocumentFragment();
+ for(const card of shown){
+  const article=el('article','knowledge-sheet education-card');article.id='edu-'+card.id;
+  const title=el('h3',null,l(card.title));title.id=article.id+'-title';article.setAttribute('aria-labelledby',title.id);
+  article.append(el('p','occupation-label',l(card.levelInfo.label)+' · '+l(card.subjectInfo.label)),title,
+   el('p','education-meta',w(card.levelInfo.guided?'educationGuided':'educationAdult')+' · '+w('educationTime')(card.levelInfo.minutes)),
+   block('careerGoal',l(card.goal)),block('educationQuestion',l(card.question)),block('educationTask',l(card.activity),'career-task'));
+  const details=el('details');details.open=open.has(article.id);details.append(el('summary',null,w('educationDetails')));
+  details.append(block('educationCheck',l(card.check)),block('educationShare',l(card.share),'together'));
+  if(card.levelInfo.guided)details.append(el('p','sheet-goal',w('guidedInstruction')));
+  article.append(details);
+  const actions=el('div','sheet-actions');actions.append(printButton(article,l(card.title)));
+  if(card.pathId&&!guidedOnly){const action=educationAction(card);if(action)actions.append(action);}
+  article.append(actions,el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
+  fragment.append(article);
+ }
+ root.replaceChildren(fragment);
+ $('education-count').textContent=w('educationCount')(shown.length,matches.length);
+ $('education-empty').hidden=matches.length>0;
+ $('education-more').hidden=shown.length>=matches.length;
+ $('education-print').hidden=!shown.length;
+ $('education-clear').hidden=level==='all'&&subject==='all'&&!query.trim();
+ $('education-guided').hidden=!guidedOnly;
+ // Suppress the top Journey shortcut when only guided educational resources are selected.
+ if(activeView==='education'&&matches.length&&matches.every(card=>card.levelInfo.guided))$('library-guide-journey').hidden=true;
+ else if(activeView==='education')$('library-guide-journey').hidden=Boolean(guidedOnly||restored);
+}
+function resetEducation(){educationLimit=6;$('education-search').value='';$('education-level').value='all';$('education-subject').value='all';}
+function educationChanged(){educationLimit=6;renderEducation();}
+$('education-tab').addEventListener('click',()=>{setView('education',{updateUrl:true});setEducationOptions();renderEducation();});
+$('education-level').addEventListener('change',educationChanged);
+$('education-subject').addEventListener('change',educationChanged);
+$('education-search').addEventListener('input',educationChanged);
+$('education-clear').addEventListener('click',()=>{resetEducation();renderEducation();$('education-level').focus();});
+$('education-more').addEventListener('click',()=>{
+ const first=educationLimit;educationLimit+=6;renderEducation();
+ const heading=$('education-results').querySelectorAll('h3')[first];if(heading){heading.tabIndex=-1;heading.focus();}
+});
+$('education-print').addEventListener('click',()=>{
+ for(const details of $('education-results').querySelectorAll('details'))details.open=true;
+ document.body.classList.add('print-education');
+ try{window.print();}catch(error){clearPrint();throw error;}
 });
 function renderStatus(){
  $('archive-status').textContent=status?(typeof w(status.key)==='function'?w(status.key)(status.arg):w(status.key)):'';
@@ -264,18 +344,18 @@ function renderLocale(){
  $('theme-filter').value=[...$('theme-filter').options].some(o=>o.value===theme)?theme:'all';$('stage-filter').value=stage;
  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=w(node.dataset.copy);
  $('sheet-search').placeholder=w('placeholder');
- updateTextButton();renderResults();setView(careerView);renderCareers();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
+ updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
 }
 function updateTextButton(){
  const large=document.body.classList.contains('large-reading');
  $('large-text').setAttribute('aria-pressed',String(large));$('large-text').textContent=w(large?'normalText':'largeText');
 }
-function resetFilters(){resetCareers();limit=3;$('sheet-search').value='';$('theme-filter').value='all';$('stage-filter').value='all';}
-function filterChanged(){limit=3;renderResults();renderCareers();}
+function resetFilters(){resetCareers();resetEducation();limit=3;$('sheet-search').value='';$('theme-filter').value='all';$('stage-filter').value='all';}
+function filterChanged(){limit=3;renderResults();renderCareers();setEducationOptions();educationChanged();}
 $('sheet-search').addEventListener('input',filterChanged);
 $('theme-filter').addEventListener('change',filterChanged);
 $('stage-filter').addEventListener('change',filterChanged);
-$('clear-filters').addEventListener('click',()=>{resetFilters();renderResults();renderCareers();$('sheet-search').focus();});
+$('clear-filters').addEventListener('click',()=>{resetFilters();renderResults();renderCareers();setEducationOptions();renderEducation();$('sheet-search').focus();});
 $('more-themes').addEventListener('click',()=>{
  const firstNew=limit;limit+=3;renderResults();
  const heading=$('knowledge-results').querySelectorAll('h2')[firstNew];if(heading){heading.tabIndex=-1;heading.focus();}
@@ -297,15 +377,15 @@ async function archiveRaw(){
 }
 $('archive-download').addEventListener('click',()=>archiveAction(async()=>{
  const raw=await archiveRaw();
- download('human-first-knowledge-archive-v1.json',raw,'application/json;charset=utf-8');setStatus('downloaded');
+ download('human-first-knowledge-archive-'+schemaFor(view()).split('.').at(-1)+'.json',raw,'application/json;charset=utf-8');setStatus('downloaded');
 }));
 $('archive-text').addEventListener('click',()=>archiveAction(async()=>{
  const manifest=JSON.parse(await archiveRaw());
- download('human-first-knowledge-archive-v1.txt',readableArchive(view(),manifest),'text/plain;charset=utf-8');setStatus('downloaded');
+ download('human-first-knowledge-archive-'+schemaFor(view()).split('.').at(-1)+'.txt',readableArchive(view(),manifest),'text/plain;charset=utf-8');setStatus('downloaded');
 }));
 $('archive-html').addEventListener('click',()=>archiveAction(async()=>{
  const manifest=JSON.parse(await archiveRaw());
- download('human-first-knowledge-archive-v1.html',offlineArchiveHtml(view(),manifest),'text/html;charset=utf-8');setStatus('downloaded');
+ download('human-first-knowledge-archive-'+schemaFor(view()).split('.').at(-1)+'.html',offlineArchiveHtml(view(),manifest),'text/html;charset=utf-8');setStatus('downloaded');
 }));
 $('archive-import').addEventListener('change',event=>{
  const file=event.target.files[0];event.target.value='';if(!file)return;

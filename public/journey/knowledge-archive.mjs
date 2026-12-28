@@ -6,7 +6,10 @@ import {createRegistry} from './engine.mjs';
 import {installedPacks} from './packs.mjs';
 import {starterLibraries} from './libraries.mjs';
 import {atlasThemes,lifeStages} from './atlas.mjs';
-export const ARCHIVE_SCHEMA='hf.knowledge.archive.v1';
+import {educationCatalogue,educationLevels,educationSubjects,EDUCATION_PACK_ID,projectEducationPack} from './education.mjs';
+export const LEGACY_ARCHIVE_SCHEMA='hf.knowledge.archive.v1';
+export const ARCHIVE_SCHEMA='hf.knowledge.archive.v2';
+export const schemaFor=payload=>Object.hasOwn(payload,'education')?ARCHIVE_SCHEMA:LEGACY_ARCHIVE_SCHEMA;
 export const MAX_ARCHIVE_BYTES=2_000_000;
 export const MAX_PACK_BYTES=150_000;
 const enc=new TextEncoder();
@@ -69,9 +72,33 @@ function validatePack(pack){
  }
  assert(enc.encode(JSON.stringify(pack,null,2)).byteLength<=MAX_PACK_BYTES,'Pack exceeds 150 kB');
 }
+const educationFields=['title','goal','question','activity','check','share'];
+function validateEducation(education,packs){
+ assert(exact(education,['version','levels','subjects','resources'])&&typeof education.version==='string'&&/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(education.version),'Invalid education catalogue');
+ // Stable identity, guided-only flags, contexts and foundations cannot be
+ // overridden by an imported catalogue. Historical texts remain readable.
+ assert(Array.isArray(education.levels)&&education.levels.length===educationLevels.length,'Invalid educational levels');
+ for(const [i,level] of education.levels.entries()){
+  const known=educationLevels[i];
+  assert(exact(level,['id','label','guided','context','minutes'])&&level.id===known.id&&level.guided===known.guided&&level.context===known.context&&bilingual(level.label)&&Number.isInteger(level.minutes)&&level.minutes>=5&&level.minutes<=60,'Invalid educational level');
+ }
+ assert(Array.isArray(education.subjects)&&education.subjects.length===educationSubjects.length,'Invalid educational subjects');
+ for(const [i,subject] of education.subjects.entries()){
+  const known=educationSubjects[i];
+  assert(exact(subject,['id','label','foundation'])&&subject.id===known.id&&subject.foundation===known.foundation&&bilingual(subject.label),'Invalid educational subject');
+ }
+ const expected=new Set(education.levels.flatMap(level=>education.subjects.map(subject=>level.id+'-'+subject.id)));
+ assert(Array.isArray(education.resources)&&education.resources.length===expected.size,'Incomplete educational resources');
+ for(const resource of education.resources){
+  assert(exact(resource,['id','level','subject',...educationFields])&&expected.has(resource.id)&&resource.id===resource.level+'-'+resource.subject&&education.levels.some(l=>l.id===resource.level)&&education.subjects.some(s=>s.id===resource.subject)&&educationFields.every(key=>bilingual(resource[key])),'Invalid educational resource');
+  expected.delete(resource.id);
+ }
+ const entry=packs.get(EDUCATION_PACK_ID);
+ assert(entry?.role==='library'&&canonical(entry.pack)===canonical(projectEducationPack(education)),'Education catalogue and adult pack differ');
+}
 export function validateArchivePayload(payload){
  bounded(payload);
- assert(exact(payload,['stages','themes','packs']),'Invalid archive payload');
+ assert(exact(payload,Object.hasOwn(payload??{},'education')?['stages','themes','packs','education']:['stages','themes','packs']),'Invalid archive payload');
  assert(Array.isArray(payload.stages)&&payload.stages.length===lifeStages.length,'Invalid life stages');
  const stageIds=lifeStages.map(s=>s.id);
  for(let i=0;i<lifeStages.length;i++){
@@ -86,6 +113,7 @@ export function validateArchivePayload(payload){
   assert(!packIds.has(entry.pack.id),'Duplicate pack identity');
   packIds.add(entry.pack.id);packs.set(entry.pack.id,entry);
  }
+ if(Object.hasOwn(payload,'education'))validateEducation(payload.education,packs);
  const registry=createRegistry(payload.packs.map(e=>e.pack));
  assert(Array.isArray(payload.themes)&&payload.themes.length>0&&payload.themes.length<=80,'Invalid archive themes');
  const seen=new Set();
@@ -111,7 +139,7 @@ export function validateArchivePayload(payload){
  return registry;
 }
 export function currentKnowledge(){
- const result=clone({stages:lifeStages,themes:atlasThemes,packs:[
+ const result=clone({stages:lifeStages,themes:atlasThemes,education:educationCatalogue,packs:[
   ...installedPacks.map(pack=>({role:'base',pack})),
   ...starterLibraries.map(lib=>({role:'library',pack:lib.pack}))
  ]});
@@ -132,7 +160,7 @@ export function appendPersonalPacks(payload,rawPacks){
 }
 export async function makeArchive(payload,createdAt=new Date().toISOString()){
  validateArchivePayload(payload);
- const body={schema:ARCHIVE_SCHEMA,createdAt,producer:'Human First',
+ const body={schema:schemaFor(payload),createdAt,producer:'Human First',
   notice:'Content only; original demonstration and user-supplied packs. Not independently certified. Verify rights before redistribution.',payload:clone(payload)};
  assert(typeof createdAt==='string'&&Number.isFinite(Date.parse(createdAt)),'Invalid archive date');
  const envelope={...body,sha256:await digest(body)};
@@ -144,19 +172,20 @@ export async function restoreArchive(raw){
  assert(typeof raw==='string'&&enc.encode(raw).byteLength<=MAX_ARCHIVE_BYTES,'Archive too large');
  let data;try{data=JSON.parse(raw);}catch{throw new TypeError('Invalid archive JSON');}
  bounded(data);
- assert(exact(data,['schema','createdAt','producer','notice','payload','sha256'])&&data.schema===ARCHIVE_SCHEMA,'Unsupported archive schema');
+ assert(exact(data,['schema','createdAt','producer','notice','payload','sha256'])&&[LEGACY_ARCHIVE_SCHEMA,ARCHIVE_SCHEMA].includes(data.schema),'Unsupported archive schema');
  assert(typeof data.createdAt==='string'&&Number.isFinite(Date.parse(data.createdAt))&&typeof data.producer==='string'&&typeof data.notice==='string'&&typeof data.sha256==='string'&&/^[a-f0-9]{64}$/.test(data.sha256),'Invalid archive manifest');
  const {sha256,...body}=data;
  assert(await digest(body)===sha256,'SHA-256 mismatch; the archive may be damaged');
+ assert(plain(data.payload)&&data.schema===schemaFor(data.payload),'Archive schema does not match the payload');
  const registry=validateArchivePayload(data.payload);
- return {content:data.payload,createdAt:data.createdAt,sha256,stats:{packs:data.payload.packs.length,skills:registry.skills.size,themes:data.payload.themes.length,sheets:data.payload.themes.reduce((sum,t)=>sum+t.sheets.length,0)}};
+ return {content:data.payload,schema:data.schema,createdAt:data.createdAt,sha256,stats:{packs:data.payload.packs.length,skills:registry.skills.size,themes:data.payload.themes.length,sheets:data.payload.themes.reduce((sum,t)=>sum+t.sheets.length,0),education:data.payload.education?.resources.length??0}};
 }
 export function readableArchive(payload,manifest=null){
  validateArchivePayload(payload);
  const lines=['HUMAN FIRST | KNOWLEDGE ARCHIVE / PATRIMOINE DES SAVOIRS',
   'Original demonstration material and personal packs. Not certified; verify permission before redistribution.',
   'Supports de démonstration originaux et packs personnels. Non certifiés ; vérifier les autorisations avant redistribution.',
-  'UTF-8 | schema: '+ARCHIVE_SCHEMA,''];
+  'UTF-8 | schema: '+schemaFor(payload),''];
  if(manifest){
   assert(typeof manifest.createdAt==='string'&&Number.isFinite(Date.parse(manifest.createdAt))&&typeof manifest.sha256==='string'&&/^[a-f0-9]{64}$/.test(manifest.sha256),'Invalid text archive manifest');
   lines.push('Snapshot / Date : '+manifest.createdAt,'SHA-256 of JSON archive / empreinte de l’archive JSON : '+manifest.sha256,'');
@@ -166,6 +195,17 @@ export function readableArchive(payload,manifest=null){
   lines.push('=== '+theme.id+' ===');pair('Thème / Topic:',theme.title);pair('Description:',theme.summary);pair('Secteurs / Sectors:',theme.occupations);
   for(const stage of payload.stages){pair('Public / Audience:',stage.label);pair('Activité / Activity:',theme.activities[stage.id]);}
   for(const s of theme.sheets){lines.push('--- '+s.id+' ---');for(const key of keys.slice(1))pair(key+':',s[key]);}
+ }
+ if(payload.education){
+  const {levels,subjects,resources,version}=payload.education;
+  lines.push('=== EDUCATION / ÉDUCATION '+version+' ===');
+  for(const level of levels){
+   pair('Niveau / Level:',level.label);lines.push('Mode: '+(level.guided?'guided off-screen / hors écran accompagné':'adult / adulte')+' · '+level.minutes+' min (indicative / indicatif)');
+   for(const resource of resources.filter(r=>r.level===level.id)){
+    lines.push('--- '+resource.id+' ---');pair('Matière / Subject:',subjects.find(s=>s.id===resource.subject).label);
+    for(const key of educationFields)pair(key+':',resource[key]);
+   }
+  }
  }
  for(const {role,pack} of payload.packs){
   lines.push('=== '+pack.id+'@'+pack.version+' ('+role+') ===');pair('Titre / Title:',pack.title);

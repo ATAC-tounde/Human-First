@@ -4,6 +4,16 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Éducation tout au long de la vie · V1.9 alpha
+
+Dans [Éducation et apprentissage](/library#education), 48 fiches originales FR/EN couvrent huit situations éducatives (éveil, premiers apprentissages, collège, lycée, reprise d'études adulte, études supérieures, formation professionnelle et transmission) et six matières. Les niveaux sont des repères indicatifs, non des programmes officiels ni des équivalences de diplôme. Chaque fiche propose un objectif, une question, une activité, une vérification et une idée de transmission, à faire hors écran ou oralement. Les 24 fiches pour les jeunes sont exclusivement destinées aux adultes accompagnants ; elles ne sont jamais transformées en parcours interactifs. Les 24 fiches adultes ont un parcours compatible avec Mon parcours et Studio, sans confirmation d'âge automatique.
+
+Recherche, filtres, impression individuelle et impression des fiches affichées permettent une utilisation familiale, scolaire encadrée ou professionnelle. Le catalogue comprend 23 packs, 123 compétences et 82 parcours adultes au total.
+
+Le schéma d'archive hf.knowledge.archive.v2 conserve ces fiches et leur projection exacte dans le pack adulte. Les archives v1 demeurent consultables, exportables sans modification et restaurables dans Mon parcours si les bases sont compatibles ; leurs données ne sont pas enrichies silencieusement. Les versions HTML et TXT contiennent aussi les activités éducatives. Les formats de lecture ne remplacent pas le JSON pour la restauration.
+
+[Feuille de route de consolidation](docs/ROADMAP_HUMAN_FIRST.md) · [Critères de préparation](docs/READINESS_HUMAN_FIRST.md).
+
 ## Métiers, formation et patrimoine hors ligne · V1.8 alpha
 
 Dans [Métiers et formations](/library#metiers), 36 métiers originaux sont présentés au sein des 12 domaines : trois situations pédagogiques par domaine, avec une modalité de découverte, une de pratique et une de transmission pour chaque métier. Les 36 nouveaux parcours et compétences sont bilingues, chargeables en un clic et éditables dans Studio. Le choix du métier et de la modalité suggère un parcours, jamais un diplôme ni un diagnostic ; l'âge adulte doit toujours être confirmé. Les jeunes disposent de supports accompagnés exclusivement hors écran.

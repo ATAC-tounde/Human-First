@@ -1,6 +1,7 @@
 import {createRegistry} from './engine.mjs';
 import {starterLibraries} from './libraries.mjs';
 import {PROFESSIONAL_PACK_ID,professionalLevels} from './professions.mjs';
+import {EDUCATION_PACK_ID,educationCatalogue} from './education.mjs';
 
 export function packReference(pack){
  return pack.id+'@'+pack.version;
@@ -49,8 +50,14 @@ export function requestedStarterPath(search='',library=requestedStarterLibrary(s
 }
 export function requestedStarterContext(search='',library=requestedStarterLibrary(search)){
  const params=new URLSearchParams(search),context=params.get('context');
- return library?.id===PROFESSIONAL_PACK_ID&&library.pack.pathways.some(path=>path.id===params.get('path'))&&
-  professionalLevels.some(level=>level.id===context)?context:null;
+ if(!library?.pack.pathways.some(path=>path.id===params.get('path')))return null;
+ if(library.id===PROFESSIONAL_PACK_ID)return professionalLevels.some(level=>level.id===context)?context:null;
+ if(library.id===EDUCATION_PACK_ID){
+  const card=educationCatalogue.resources.find(r=>EDUCATION_PACK_ID+'.'+r.id===params.get('path'));
+  const level=educationCatalogue.levels.find(l=>l.id===card?.level);
+  return level&&!level.guided&&level.context===context?context:null;
+ }
+ return null;
 }
 
 /** One shared search contract for Journey and Studio. No query is saved or sent. */

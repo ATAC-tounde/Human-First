@@ -132,3 +132,24 @@ body.large-reading .other-pathway p{font-size:20px;line-height:1.7}
 .profession-card h3:focus{outline:2px solid #ad623d;outline-offset:3px}
 @media(max-width:620px){.library-views{margin-top:20px;align-items:stretch}.view-switch{display:grid;grid-template-columns:1fr;width:100%}.view-switch button{border-color:var(--line)}.career-results .sheet-grid,body.large-reading .career-results .sheet-grid{grid-template-columns:1fr}}
 @media print{.library-views,#career-more,#career-empty{display:none!important}.career-results .sheet-grid{display:block}.profession-card .career-task{background:white;padding:2mm 0 2mm 3mm}}
+
+/* Educational cards: print one sheet or all currently displayed sheets. */
+#education{scroll-margin-top:110px}
+.education-results .sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.education-card .occupation-label{margin:0 0 10px;font-weight:650}
+.education-meta{color:var(--muted);font-size:13px;margin:0 0 12px}
+.education-card .career-task{border-left:3px solid #8da78f;padding:12px 14px;background:#edf2e8;border-radius:0 5px 5px 0}
+.education-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}
+.education-toolbar p{margin:0;color:var(--muted);font-size:14px}
+#education-more{margin:0 0 32px;width:min(100%,360px)}
+#education-empty{padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.education-card h3:focus{outline:2px solid #ad623d;outline-offset:3px}
+@media(max-width:620px){.education-results .sheet-grid,body.large-reading .education-results .sheet-grid{grid-template-columns:1fr}}
+@media print{
+ #education-more,#education-empty{display:none!important}
+ .education-results .sheet-grid{display:block}
+ .education-card .career-task{background:white;padding:2mm 0 2mm 3mm}
+ body.print-education .education-card:not(:last-child){break-after:page}
+ body.print-education .education-card{break-inside:avoid}
+ .education-card .occupation-label{display:block!important;font-size:10pt;margin:0 0 3mm}
+}
