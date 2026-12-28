@@ -70,3 +70,5 @@
 @media print{.compass{break-inside:avoid;background:white;border:1px solid #999}.compass-list{grid-template-columns:repeat(3,minmax(0,1fr))}.compass-actions{display:none}}
 
 .library-import-status{background:#e5eee1;border:1px solid #b7cdb5;border-radius:8px;padding:13px 16px;color:#234638;font-size:15px;margin:12px 0 20px;line-height:1.55}
+
+.archive-restore-field{padding:16px 20px;margin-top:12px;border:1px solid #bacfb7;border-radius:9px;background:#f3f7ef}.archive-restore-field p{font-size:13px;color:#425d4a;line-height:1.55}.archive-restore-field input{display:block;width:100%;min-height:44px;background:white;border:1px solid #aebfac;border-radius:7px;padding:8px}.archive-restore-field #knowledge-archive-status:empty{display:none}

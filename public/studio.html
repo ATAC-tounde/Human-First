@@ -41,7 +41,10 @@
 <section class="hf-library-panel" aria-labelledby="studio-library-title">
   <h2 id="studio-library-title">Commencer avec une bibliothèque prête à adapter</h2>
   <p class="hf-library-intro">Choisis un modèle pédagogique FR/EN : il s'ouvre directement en brouillon modifiable. Un modèle n'est pas une publication vérifiée et ne remplace pas la revue humaine.</p>
+  <label class="hf-library-search"><span id="studio-library-search-label">Rechercher une bibliothèque</span><input id="studio-library-search" type="search" maxlength="120" placeholder="Titre ou compétence…"></label>
+  <p class="hf-library-meta" id="studio-library-count" role="status" aria-live="polite"></p>
   <div class="hf-library-grid" id="studio-library-list"></div>
+  <button type="button" class="hf-action hf-action--secondary hf-library-more" id="studio-library-more" hidden>Voir plus de bibliothèques</button>
   <div id="notice" class="notice" role="status" aria-live="polite" tabindex="-1"></div>
   <div class="hf-library-tools"><a class="hf-action hf-action--secondary" href="/examples/knowledge-pack-template.json" download="human-first-modele-bibliotheque.json">Télécharger un exemple JSON</a></div>
   <p class="hf-library-note">Format d'import : pack JSON avec id, version, title, competencies et pathways. L'exemple téléchargeable fonctionne dans MON PARCOURS et dans Studio.</p>

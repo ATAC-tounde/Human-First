@@ -1,0 +1,38 @@
+# Human First — préparation à un usage durable
+
+## V1.7 alpha : socle de patrimoine pédagogique
+
+Le patrimoine (contenus versionnés) est distinct de la progression (portfolio et coffre chiffré). On ne mesure pas ni ne prétend sauvegarder l'intelligence biologique d'un individu. On conserve les savoirs explicites, les raisonnements, les méthodes, les exemples, les langues et les savoir-faire transmissibles, sans rendre une personne dépendante de la plateforme.
+
+### Architecture de couverture
+
+- Référentiel extensible par identifiants stables de domaine, compétence et version. L'atlas actuel recense 12 grands domaines, 36 fiches FR/EN, 6 situations d'âge et 72 adaptations. Il s'agit de semences, pas d'une classification exhaustive de tous les métiers.
+- Une phase de travail ultérieure doit cartographier les professions, qualifications, territoires, niveaux scolaires, métiers émergents et savoirs informels sur des référentiels publics dont les licences auront été vérifiées. Les correspondances multi-domaines doivent rester explicites.
+- Pour chaque domaine : notions, faits vérifiables, exemples, pratiques hors écran, transfert, provenance, date, niveau de validation, corrections, nouvelles versions. Une source orale ne devient pas automatiquement un fait démontré.
+- Les activités pour mineurs sont à destination de l'adulte accompagnant, non des comptes enfants. Pas d'évaluation cognitive, de profilage ni de collecte de réponses. La mise en service interactive pour mineurs est un chantier distinct nécessitant des garanties, des tests et une revue indépendante.
+
+### Format de sauvegarde
+
+`hf.knowledge.archive.v1` est un objet JSON UTF-8 : schéma, date, producteur déclaré, avertissement, payload (étapes de vie, thèmes et packs versionnés avec rôle), digest SHA-256. Le digest couvre l'objet sans `sha256`, sérialisé avec clés d'objet triées et ordre des tableaux conservé. C'est une vérification d'intégrité sémantique, pas une signature ni une preuve de vérité.
+
+L'archive conserve les 4 packs de base et 17 bibliothèques intégrées de V1.7, ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT bilingue permet la lecture indépendante d'un logiciel propriétaire. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus : conserver séparément une copie versionnée du dépôt et des actifs. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
+
+- Télécharger JSON + TXT, vérifier leur lecture, garder au moins deux copies sur supports distincts et une copie géographiquement séparée lorsque possible. Tester régulièrement la restauration et conserver les anciennes versions.
+- Importer JSON dans Bibliothèque : validation structurelle, contrôle d'empreinte, lecture isolée, extraction des packs exacts, aucun remplacement ni publication automatique.
+- Importer dans Mon parcours depuis une séance vide : comparaison stricte du contenu des packs de base, reconstruction du registre, refus en cas d'incompatibilité. Restaurer ensuite le portfolio (ou le coffre) séparément.
+- Avant toute diffusion d'un pack personnel, vérifier droits, autorisation, provenance, confidentialité et pertinence pour le public. Le JSON et le TXT ne sont pas chiffrés ; les informations privées restent dans le coffre séparé ou hors de l'archive.
+- Une version incompatible peut être consultée et ses packs récupérés ; ne jamais appliquer une correspondance automatique à des compétences historiques. Conserver un exécutable/source compatible et des tables d'équivalence revues.
+
+## Critères de passage à un service public mature
+
+| Axe | Situation | Condition de passage |
+|---|---|---|
+| Catalogue | Amorçage transversal bilingue | Cartographie des sous-domaines et métiers, couverture mesurable, référentiels sourcés, validation pluridisciplinaire et interculturelle |
+| Tous âges | Supports hors écran accompagnés, session interactive 18+ | Évaluation pédagogique et de sécurité par spécialistes, consultation des familles, conformité par territoire ; pas de collecte superflue |
+| Continuité | Export/restauration locale versionnés avec empreinte | Tests de reprise périodiques sur plusieurs appareils et versions, stratégie de copies et miroir indépendant, migration réversible |
+| Qualité | Tests d'intégrité, de fonctionnalité et de structure | Revues de fond indépendantes, licences/provenances vérifiées, corrections traçables, validation des traductions |
+| Accessibilité | Menu fixe, FR/EN, lecture agrandie et impression | Audit humain clavier, lecteur d'écran, contrastes, navigateurs, faible débit, langues supplémentaires |
+| Sécurité | Contenu local et restauration isolée | Modèle de menace, tests indépendants, procédure d'incident, mécanisme de révocation/correction et contrôle d'intégrité |
+| Pérennité | Dépôt et hébergement existants, pas de nouveau service payant | Gouvernance de patrimoine, archivage du code et des contenus hors hébergeur, responsabilités éditoriales et maintenance |
+
+Ne pas déclarer la plateforme universelle, certifiée ou prête pour tous les publics sur la seule base de tests logiciels. Les tests constituent la preuve d'une fonctionnalité technique, pas l'évaluation de son efficacité pédagogique.

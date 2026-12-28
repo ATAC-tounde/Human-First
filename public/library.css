@@ -90,3 +90,26 @@ body.large-reading .other-pathway p{font-size:20px;line-height:1.7}
  body.print-single .knowledge-sheet h3{font-size:19pt}
  .sheet-print-source{display:block;font:10pt/1.3 "Segoe UI",Arial,sans-serif;color:#333;border-top:1px solid #999;padding-top:3mm;margin-top:3mm}
 }
+/* A compact directory rather than an overwhelming catalogue; filter by intended audience. */
+.preservation{margin:24px 0 0;padding:16px 21px;border:1px solid var(--line);border-radius:8px;background:#fffefa}
+.preservation summary{font-weight:700;color:var(--green);cursor:pointer;min-height:44px;padding:8px 0}
+.preservation p{color:var(--muted);max-width:1000px;margin:10px 0;font-size:15px}
+.archive-actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.archive-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.archive-files label{display:grid;gap:7px;min-width:0;font-size:14px;font-weight:650}
+.archive-files input{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;background:white}
+.preservation #archive-status:not(:empty),.preservation #archive-mode{padding:10px 12px;border-left:3px solid #72977c;background:#eef3e9;color:#254437;overflow-wrap:anywhere}
+.library-fields{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1fr) auto}
+.stage-note,.stage-practice{padding:12px 16px;border:1px solid #cbd9c5;border-radius:7px;background:#e8eee3;color:#263f31;font-size:15px}
+.stage-practice{margin:0 0 18px}
+.occupation-label{font-size:13px;color:#4e6257;margin:-10px 0 18px;line-height:1.55}
+.other-pathway .occupation-label{margin:0;font-weight:700}
+.guided-sheet{max-width:850px}
+#more-themes{margin:0 0 32px;width:min(100%,360px)}
+#knowledge-results h2:focus{outline:2px solid #ad623d;outline-offset:3px}
+@media(max-width:1050px){.library-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.library-fields,.archive-files{grid-template-columns:1fr}.archive-actions>*{width:100%}.preservation{padding:13px 15px}}
+@media print{.preservation,.occupation-label,.stage-practice,#more-themes{display:none!important}.guided-sheet{max-width:none}}
+
+@media(min-width:901px){.library-hero{padding:34px 0 28px}.library-guide{padding:18px 22px}.library-controls{padding-top:24px}.preservation{margin-top:16px}}
+@media(max-width:620px){.library-hero{padding:24px 0 20px;gap:15px}.library-hero h1{font-size:clamp(34px,10vw,42px);margin-bottom:13px}.library-intro{font-size:16px}.library-guide{padding:8px 14px}.preservation{margin-top:14px}.library-controls{padding-top:22px}}

@@ -166,10 +166,19 @@
             <label class="file-label" for="pack-file" data-text="packImport">Importer un pack JSON</label>
             <input type="file" id="pack-file" accept="application/json,.json" aria-describedby="pack-title">
           </div>
+          <div class="archive-restore-field">
+            <label for="knowledge-archive-file"><strong data-text="knowledgeArchiveTitle">Restaurer une archive complète de savoirs</strong></label>
+            <p data-text="knowledgeArchiveHelp">Dans une séance vide, ouvre une archive JSON de la Bibliothèque pour retrouver les référentiels compatibles. Tu pourras ensuite rouvrir ton portfolio séparément. Rien n’est publié.</p>
+            <input id="knowledge-archive-file" type="file" accept=".json,application/json">
+            <p id="knowledge-archive-status" role="status" aria-live="polite"></p>
+          </div>
           <section class="hf-library-panel" aria-labelledby="library-heading">
             <h3 id="library-heading" data-text="libraryHeading">Bibliothèques prêtes à charger</h3>
             <p class="hf-library-intro" data-text="libraryIntro">Choisis une bibliothèque : un clic l'ajoute à tes objectifs. Ces exemples pédagogiques FR/EN ne sont ni certifiés ni évalués par des experts. Ils restent dans cet onglet.</p>
+            <label class="hf-library-search"><span id="journey-library-search-label">Rechercher une bibliothèque</span><input id="journey-library-search" type="search" maxlength="120" placeholder="Titre ou compétence…"></label>
+            <p class="hf-library-meta" id="journey-library-count" role="status" aria-live="polite"></p>
             <div class="hf-library-grid" id="library-list"></div>
+            <button type="button" class="hf-action hf-action--secondary hf-library-more" id="journey-library-more" hidden>Voir plus de bibliothèques</button>
             <div class="hf-library-tools">
               <a class="hf-action hf-action--secondary" href="/examples/knowledge-pack-template.json" download="human-first-modele-bibliotheque.json" data-text="libraryDownload">Télécharger un exemple JSON</a>
               <a class="hf-action hf-action--secondary" href="/studio" id="library-studio-link" data-text="libraryStudio">Créer ma bibliothèque dans Studio </a>
@@ -240,7 +249,7 @@
         <p class="vault-note" id="remote-sync-note">Aucun code de jumelage n’est enregistré sur l’appareil par HUMAN FIRST. Cette version pilote nécessite un serveur Node unique avec stockage durable, sous HTTPS. Elle est désactivée par défaut, y compris sur Vercel.</p>
       </section>
     </main>
-    <footer><strong>HUMAN FIRST</strong><span data-text="footer">18+ · Prototype de démonstration · Pas de mesure de l’intelligence · Think first. AI second.</span><small>V1.6 Alpha</small></footer>
+    <footer><strong>HUMAN FIRST</strong><span data-text="footer">18+ · Prototype de démonstration · Pas de mesure de l’intelligence · Think first. AI second.</span><small>V1.7 Alpha</small></footer>
   </div>
   <article id="practice-sheet"></article>
 </body>
