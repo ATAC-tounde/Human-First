@@ -14,11 +14,11 @@ const destinations=Object.freeze({
 });
 const strings=Object.freeze({
  fr:{tagline:'INITIATIVE INDÉPENDANTE',method:'Notre méthode',library:'Bibliothèque',journey:'MON PARCOURS',
-  ethics:'Nos engagements',label:'Navigation principale',home:'HUMAN FIRST, accueil',
-  switch:'Passer en anglais'},
+  ethics:'Nos engagements',label:'Navigation principale',home:'Accueil',
+  switch:'EN : Passer en anglais'},
  en:{tagline:'INDEPENDENT INITIATIVE',method:'Our method',library:'Library',journey:'MY JOURNEY',
-  ethics:'Our commitments',label:'Main navigation',home:'HUMAN FIRST, home',
-  switch:'Switch to French'}
+  ethics:'Our commitments',label:'Main navigation',home:'Home',
+  switch:'FR : Switch to French'}
 });
 export function renderSiteHeader(locale=initialLanguage(),root=globalThis.document){
  if(!root?.querySelector)return;
@@ -29,7 +29,7 @@ export function renderSiteHeader(locale=initialLanguage(),root=globalThis.docume
  set('[data-hf-label="tagline"]',copy.tagline);
  set('#nav-method',copy.method);set('#library-nav-link',copy.library);set('#journey-nav-link',copy.journey);set('#nav-ethics',copy.ethics);
  const brand=header.querySelector('#brand-link');
- if(brand)brand.setAttribute('aria-label',copy.home);
+ if(brand){brand.removeAttribute('aria-label');brand.setAttribute('title',copy.home);}
  const nav=header.querySelector('.hf-site-nav');if(nav)nav.setAttribute('aria-label',copy.label);
  const language=header.querySelector('#language-switch');
  if(language){language.textContent=lang==='fr'?'EN':'FR';language.setAttribute('aria-label',copy.switch)}

@@ -84,7 +84,7 @@ export function renderStudioLanguage(locale,root=globalThis.document){
  const languageButton=root.getElementById?.('language-switch');
  if(languageButton){
   languageButton.textContent=locale==='en'?'FR':'EN';
-  languageButton.setAttribute('aria-label',locale==='en'?'Switch to French':'Passer en anglais');
+  languageButton.setAttribute('aria-label',locale==='en'?'FR : Switch to French':'EN : Passer en anglais');
  }
  renderSiteHeader(locale,root);
  localizeLinks(locale,root);

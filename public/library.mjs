@@ -1,3 +1,6 @@
+import {readLibraryPreferences,saveLibrarySpanish,saveLibraryLarge} from './ui/reading-preferences.mjs';
+import {makeTranslationTemplate,validateTranslation,translationFor,translationSources,MAX_TRANSLATION_BYTES} from './journey/translation-overlays.mjs';
+import {spanishCompanion} from './journey/translation-es.mjs';
 import {editorialRecords,searchEditorial,makeEditorialReport,recordKinds,reportCategories} from './journey/editorial.mjs';
 import {verifyKnowledgeCopies} from './journey/archive-verifier.mjs';
 import {EDUCATION_PACK_ID,educationResources} from './journey/education.mjs';
@@ -11,8 +14,24 @@ const $=id=>document.getElementById(id);
 let locale=initialLanguage(),live=currentKnowledge(),restored=null,originalArchive=null,liveArchiveRaw=null;
 let limit=3,careerLimit=6,educationLimit=6,editorialLimit=6,activeView=['#metiers','#education','#qualite'].includes(location.hash)?location.hash.slice(1):'domains',busy=false,status=null,verification=null,reportTarget=null,reportStatus=null;
 const view=()=>restored?.content??live;
+let translationChoice='none',importedTranslation=null,translationActive=null,translationStatus=null;
+const preferences=readLibraryPreferences();
+if(preferences.spanish)translationChoice='es';
+if(preferences.large)document.body.classList.add('large-reading');
+
 const copy={
- fr:{editorialTab:'Qualité des contenus',editorialTitle:'Provenance et qualité des connaissances',
+ fr:{
+ translationTitle:'Lire dans une autre langue',translationIntro:'Les traductions complémentaires restent à côté des originaux français et anglais. Elles ne constituent pas une validation éditoriale.',
+ translationChoose:'Traduction de lecture',translationNone:'Originaux uniquement',translationImport:'Importer une traduction JSON',translationDownload:'Conserver cette traduction',
+ translationTemplateTitle:'Préparer une nouvelle traduction',translationTemplateIntro:'Indique un code langue international, télécharge un modèle, puis complète uniquement les champs translated. Ne modifie pas les sources ou leurs versions.',
+ translationLanguage:'Code langue (ex. es, sw, yo)',translationScope:'Contenus à traduire',translationAll:'Tous les supports de lecture',translationTemplate:'Télécharger le modèle',
+ translationPrivacy:'Les fichiers restent dans cet onglet. Conserve les traductions séparément de l’archive des savoirs. Ne saisis aucune information personnelle, et fais relire les traductions avant de les diffuser.',
+ translationOnly:'Uniquement les fiches avec traduction',translationUntested:'Traduction complémentaire non révisée',translationImported:'Fichier importé',
+ translationCoverage:(n,m)=>n+' supports avec au moins une traduction sur '+m+' ; seuls les champs traduits sont ajoutés.',
+ translationFailure:'Fichier ou code langue refusé : vérifier le format, la taille et la correspondance exacte des sources. Aucune traduction existante n’a été remplacée.',
+ translationUnavailable:'Cette traduction ne correspond pas au catalogue consulté. Les originaux restent accessibles.',
+ translationTemplateDone:'Modèle téléchargé. Complète uniquement les champs translated, puis importe-le.',translationTitleField:'Titre',translationSummaryField:'Présentation',translationActivityField:'Activité proposée',
+ editorialTab:'Qualité des contenus',editorialTitle:'Provenance et qualité des connaissances',
  editorialIntro:'Retrouve la version d’un support, sa provenance déclarée et ses limites. Prépare un signalement sans transmettre de données personnelles.',
  editorialKind:'Type de contenu',editorialAll:'Tous les contenus',editorialPack:'Référentiel',editorialCompetency:'Compétence',editorialPathway:'Parcours',editorialAdaptation:'Adaptation par âge',editorialPillar:'THINK, FOCUS, LEARN, DECIDE',editorialSheet:'Fiche de savoir',editorialEducation:'Fiche éducative',editorialProfession:'Métier',
  editorialPlaceholder:'Titre, identifiant ou version',editorialGuidance:'Une provenance déclarée ou une empreinte d’intégrité ne prouve ni l’exactitude des contenus, ni leur certification.',
@@ -88,7 +107,18 @@ const copy={
  returned:'Catalogue actuel rétabli. Ta copie originale n’a pas été modifiée.',
  failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
  },
- en:{editorialTab:'Content quality',editorialTitle:'Knowledge provenance and quality',
+ en:{
+ translationTitle:'Read in another language',translationIntro:'Supplementary translations sit alongside the French and English originals. They do not constitute editorial validation.',
+ translationChoose:'Reading translation',translationNone:'Originals only',translationImport:'Import a translation JSON',translationDownload:'Keep this translation',
+ translationTemplateTitle:'Prepare a new translation',translationTemplateIntro:'Enter an international language tag, download a template, then complete only the translated fields. Do not edit the sources or their versions.',
+ translationLanguage:'Language tag (e.g. es, sw, yo)',translationScope:'Material to translate',translationAll:'All reading resources',translationTemplate:'Download template',
+ translationPrivacy:'Files stay in this tab. Store translations separately from the knowledge archive. Do not enter personal information; have translations reviewed before sharing.',
+ translationOnly:'Only sheets with a translation',translationUntested:'Unreviewed supplementary translation',translationImported:'Imported file',
+ translationCoverage:(n,m)=>n+' resources with at least one translation out of '+m+'; only translated fields are added.',
+ translationFailure:'File or language tag rejected: check format, size and exact source match. No existing translation was replaced.',
+ translationUnavailable:'This translation does not match the current catalogue. The originals remain accessible.',
+ translationTemplateDone:'Template downloaded. Complete only the translated fields, then import it.',translationTitleField:'Title',translationSummaryField:'Overview',translationActivityField:'Activity',
+ editorialTab:'Content quality',editorialTitle:'Knowledge provenance and quality',
  editorialIntro:'Find a resource version, its declared provenance and limitations. Prepare a report without sharing personal data.',
  editorialKind:'Content type',editorialAll:'All content',editorialPack:'Framework',editorialCompetency:'Skill',editorialPathway:'Pathway',editorialAdaptation:'Life-stage adaptation',editorialPillar:'THINK, FOCUS, LEARN, DECIDE',editorialSheet:'Knowledge sheet',editorialEducation:'Educational sheet',editorialProfession:'Profession',
  editorialPlaceholder:'Title, identifier or version',editorialGuidance:'Declared provenance or an integrity fingerprint proves neither accuracy nor certification.',
@@ -200,6 +230,61 @@ function printButton(article,label){
 function block(key,value,cls=''){
  const section=el('div','sheet-section '+cls);section.append(el('h4',null,w(key)),el('p',null,value));return section;
 }
+const translationName=tag=>{try{return new Intl.DisplayNames([locale],{type:'language'}).of(tag)+' ('+tag+')';}catch{return tag;}};
+function compatibleTranslation(companion){
+ if(!companion)return null;try{return validateTranslation(view(),companion);}catch{return null;}
+}
+function renderTranslationControls(){
+ const es=compatibleTranslation(spanishCompanion),local=compatibleTranslation(importedTranslation);
+ translationActive=translationChoice==='es'?es:translationChoice==='local'?local:null;
+ const choice=$('translation-choice');
+ const option=(value,label)=>{const item=el('option',null,label);item.value=value;return item;};
+ choice.replaceChildren(option('none',w('translationNone')));
+ if(es)choice.append(option('es',translationName('es')));
+ if(local)choice.append(option('local',translationName(local.language)+' · '+w('translationImported')));
+ choice.value=translationActive?translationChoice:'none';
+ $('translation-download').hidden=!translationActive;
+ const scope=$('translation-scope'),previous=scope.value;
+ scope.replaceChildren(option('all',w('translationAll')),option('education',w('editorialEducation')),option('sheet',w('editorialSheet')),option('adaptation',w('editorialAdaptation')),option('profession',w('editorialProfession')));
+ if([...scope.options].some(o=>o.value===previous))scope.value=previous;
+ $('translation-status').textContent=translationStatus?w(translationStatus):translationActive?w('translationCoverage')(translationActive.records.length,translationSources(view()).length):translationChoice!=='none'?w('translationUnavailable'):'';
+ const educationAvailable=Boolean(translationActive?.records.some(row=>row.kind==='education'));
+ $('translation-filter').hidden=!educationAvailable;if(!educationAvailable)$('translation-only').checked=false;
+}
+const supplementLabels={title:'translationTitleField',summary:'translationSummaryField',goal:'careerGoal',outcome:'careerGoal',idea:'idea',example:'example',question:'educationQuestion',activity:'translationActivityField',solo:'solo',recall:'recall',together:'together',check:'educationCheck',share:'educationShare',think:'careerThink',focus:'careerFocus',learn:'careerLearn',decide:'careerDecide'};
+function translationPanel(kind,id,version,allowed){
+ const translated=translationFor(translationActive,kind,id,version);if(!translated)return null;
+ const fields=allowed.filter(key=>Object.hasOwn(translated,key));if(!fields.length)return null;
+ const panel=el('div','translation-supplement');panel.append(el('h4',null,w('translationUntested')+' · '+translationName(translationActive.language)));
+ const dl=el('dl');
+ for(const field of fields){const label=field.startsWith('context-')?l(professionalLevels.find(level=>level.id===field.slice(8)).label):w(supplementLabels[field]);
+  const dd=el('dd',null,translated[field]);dd.lang=translationActive.language;dd.dir='auto';dl.append(el('dt',null,label),dd);}
+ panel.append(dl);return panel;
+}
+function appendTranslation(parent,kind,id,version,allowed){const panel=translationPanel(kind,id,version,allowed);if(panel)parent.append(panel);}
+function refreshTranslations(){renderTranslationControls();renderResults();renderCareers();renderEducation();}
+$('translation-choice').addEventListener('change',()=>{
+ translationChoice=$('translation-choice').value;translationStatus=null;
+ saveLibrarySpanish(translationChoice==='es');
+ refreshTranslations();
+});
+$('translation-template').addEventListener('click',()=>{
+ try{const candidate=makeTranslationTemplate(view(),$('translation-language').value.trim(),$('translation-scope').value);
+  download('human-first-translation-template-'+candidate.language+'.json',JSON.stringify(candidate,null,2),'application/json;charset=utf-8');translationStatus='translationTemplateDone';}
+ catch{translationStatus='translationFailure';}renderTranslationControls();
+});
+$('translation-import').addEventListener('change',async event=>{
+ const file=event.target.files[0];event.target.value='';if(!file)return;
+ try{if(file.size>MAX_TRANSLATION_BYTES)throw new TypeError('Too large');
+  const raw=await file.text();importedTranslation=validateTranslation(view(),raw);translationChoice='local';translationStatus=null;
+  saveLibrarySpanish(false);
+ }catch{translationStatus='translationFailure';}
+ refreshTranslations();
+});
+$('translation-download').addEventListener('click',()=>{
+ if(translationActive)download('human-first-translation-'+translationActive.language+'.json',JSON.stringify(translationActive,null,2),'application/json;charset=utf-8');
+});
+$('translation-only').addEventListener('change',()=>{educationLimit=6;renderEducation();});
 function renderResults(){
  const open=new Set([...document.querySelectorAll('.knowledge-sheet details[open]')].map(d=>d.closest('article').id));
  const theme=$('theme-filter').value||'all',query=$('sheet-search').value,stage=$('stage-filter').value||'all',selected=stageFor(stage);
@@ -214,9 +299,9 @@ function renderResults(){
    const article=el('article','knowledge-sheet guided-sheet');article.id='guided-'+group.id;
    const title=el('h3',null,l(view().stages.find(x=>x.id===stage).label));article.append(title,block('guidedTitle',l(group.activities[stage])),el('p','sheet-goal',w('guidedInstruction')));
    article.append(el('div','sheet-actions'),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
-   article.querySelector('.sheet-actions').append(printButton(article,l(group.title)));article.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(article);
+   appendTranslation(article,'adaptation',group.id+'.'+stage,packs.get(group.id).pack.version,['activity']);article.querySelector('.sheet-actions').append(printButton(article,l(group.title)));article.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(article);
   }else{
-   if(selected){const activity=block('stagePractice',l(group.activities[stage]),'stage-practice');activity.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(activity);}
+   if(selected){const activity=block('stagePractice',l(group.activities[stage]),'stage-practice');appendTranslation(activity,'adaptation',group.id+'.'+stage,packs.get(group.id).pack.version,['activity']);activity.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(activity);}
    const grid=el('div','sheet-grid');
    for(const sheet of group.sheets){
     const article=el('article','knowledge-sheet');article.id='sheet-'+group.id+'-'+sheet.id;
@@ -225,6 +310,7 @@ function renderResults(){
     const details=el('details');details.open=open.has(article.id);
     const summary=el('summary',null,w('read'));summary.setAttribute('aria-label',w('read')+': '+l(sheet.title));details.append(summary);
     for(const key of ['idea','example','question','solo','recall','together','check'])details.append(block(key,l(sheet[key]),key==='together'?'together':''));
+    appendTranslation(details,'sheet',group.id+'.'+sheet.id,packs.get(group.id).pack.version,['title','goal','idea','example','question','solo','recall','together','check']);
     const actions=el('div','sheet-actions');actions.append(printButton(article,l(sheet.title)),usePack(packs.get(group.id),l(group.title)));
     details.append(actions,editorialLink('sheet',group.id+'.'+sheet.id,packs.get(group.id).pack.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));article.append(details);grid.append(article);
    }
@@ -293,6 +379,7 @@ function renderCareers(){
    for(const [key,pillar] of [['careerThink','think'],['careerFocus','focus'],['careerLearn','learn'],['careerDecide','decide']])details.append(block(key,l(profile.skill.activities[pillar])));
    article.append(details);
   }else article.append(el('p','sheet-goal',w('guidedInstruction')));
+  appendTranslation(article,'profession',profile.id,profile.entry.pack.version,guided?['title','summary','context-'+level]:['title','summary','outcome','context-'+level,'think','focus','learn','decide']);
   const actions=el('div','sheet-actions');actions.append(printButton(article,l(profile.title)));
   if(!guided)actions.append(careerAction(profile,level));
   article.append(actions,editorialLink('profession',profile.id,profile.entry.pack.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
@@ -337,7 +424,7 @@ function educationAction(card){
 }
 function renderEducation(){
  const level=$('education-level').value||'all',subject=$('education-subject').value||'all',query=$('education-search').value,guidedOnly=careerGuided();
- const matches=educationResources(view(),{locale,level,subject,query,guidedOnly}),shown=matches.slice(0,educationLimit);
+ const matches=educationResources(view(),{locale,level,subject,query,guidedOnly}).filter(card=>!$('translation-only').checked||translationFor(translationActive,'education',card.id,view().education.version)),shown=matches.slice(0,educationLimit);
  const open=new Set([...$('education-results').querySelectorAll('details[open]')].map(d=>d.closest('article').id));
  const root=$('education-results'),fragment=document.createDocumentFragment();
  for(const card of shown){
@@ -350,6 +437,7 @@ function renderEducation(){
   details.append(block('educationCheck',l(card.check)),block('educationShare',l(card.share),'together'));
   if(card.levelInfo.guided)details.append(el('p','sheet-goal',w('guidedInstruction')));
   article.append(details);
+  appendTranslation(article,'education',card.id,view().education.version,['title','goal','question','activity','check','share']);
   const actions=el('div','sheet-actions');actions.append(printButton(article,l(card.title)));
   if(card.pathId&&!guidedOnly){const action=educationAction(card);if(action)actions.append(action);}
   article.append(actions,editorialLink('education',card.id,view().education.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
@@ -360,13 +448,13 @@ function renderEducation(){
  $('education-empty').hidden=matches.length>0;
  $('education-more').hidden=shown.length>=matches.length;
  $('education-print').hidden=!shown.length;
- $('education-clear').hidden=level==='all'&&subject==='all'&&!query.trim();
+ $('education-clear').hidden=level==='all'&&subject==='all'&&!query.trim()&&!$('translation-only').checked;
  $('education-guided').hidden=!guidedOnly;
  // Suppress the top Journey shortcut when only guided educational resources are selected.
  if(activeView==='education'&&matches.length&&matches.every(card=>card.levelInfo.guided))$('library-guide-journey').hidden=true;
  else if(activeView==='education')$('library-guide-journey').hidden=Boolean(guidedOnly||restored);
 }
-function resetEducation(){educationLimit=6;$('education-search').value='';$('education-level').value='all';$('education-subject').value='all';}
+function resetEducation(){educationLimit=6;$('translation-only').checked=false;$('education-search').value='';$('education-level').value='all';$('education-subject').value='all';}
 function educationChanged(){educationLimit=6;renderEducation();}
 $('education-tab').addEventListener('click',()=>{setView('education',{updateUrl:true});setEducationOptions();renderEducation();});
 $('education-level').addEventListener('change',educationChanged);
@@ -514,7 +602,7 @@ function renderLocale(){
  $('theme-filter').value=[...$('theme-filter').options].some(o=>o.value===theme)?theme:'all';$('stage-filter').value=stage;
  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=w(node.dataset.copy);
  $('sheet-search').placeholder=w('placeholder');
- updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();setEditorialOptions();renderEditorial();renderVerification();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
+ updateTextButton();renderTranslationControls();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();setEditorialOptions();renderEditorial();renderVerification();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
 }
 function updateTextButton(){
  const large=document.body.classList.contains('large-reading');
@@ -530,7 +618,7 @@ $('more-themes').addEventListener('click',()=>{
  const firstNew=limit;limit+=3;renderResults();
  const heading=$('knowledge-results').querySelectorAll('h2')[firstNew];if(heading){heading.tabIndex=-1;heading.focus();}
 });
-$('large-text').addEventListener('click',()=>{document.body.classList.toggle('large-reading');updateTextButton();});
+$('large-text').addEventListener('click',()=>{document.body.classList.toggle('large-reading');saveLibraryLarge(document.body.classList.contains('large-reading'));updateTextButton();});
 $('language-switch').addEventListener('click',()=>{
  locale=locale==='en'?'fr':'en';const url=new URL(location.href);url.searchParams.set('lang',locale);history.replaceState(null,'',url);renderLocale();
 });

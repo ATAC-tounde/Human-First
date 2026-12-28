@@ -1,6 +1,8 @@
 # Human First — préparation à un usage durable
 
-## V2.1 alpha : éducation, métiers, continuité et gouvernance du patrimoine
+## V2.2 alpha : lecture, éducation, métiers, continuité et gouvernance du patrimoine
+
+Les 192 supports de lecture sont traduisibles par fichier compagnon exact ; huit traductions espagnoles initiales, non révisées, sont incluses. Contrôles clavier et reflow des sept pages, contrastes et noms accessibles corrigés. Les interfaces restent FR/EN ; aucune certification d’accessibilité ou linguistique.
 
 Le patrimoine (contenus versionnés) est distinct de la progression (portfolio et coffre chiffré). On ne mesure pas ni ne prétend sauvegarder l'intelligence biologique d'un individu. On conserve les savoirs explicites, les raisonnements, les méthodes, les exemples, les langues et les savoir-faire transmissibles, sans rendre une personne dépendante de la plateforme.
 
