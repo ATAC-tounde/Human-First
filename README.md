@@ -4,6 +4,14 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Continuité du patrimoine · V2.0 alpha
+
+Dans Bibliothèque > Sauvegarder et restaurer le patrimoine des savoirs, un comparateur local vérifie jusqu'à trois copies JSON, leur intégrité, leur contenu et leur compatibilité avec Mon parcours sans installer les ressources. Aucun fichier n'est envoyé.
+
+Pour les mainteneurs, une sauvegarde de reprise versionnée conserve le code et les actifs du commit, la bibliothèque JSON/HTML/TXT et les 39 contenus des quatre piliers avec leurs références (20 THINK, 6 FOCUS, 6 LEARN, 7 DECIDE). Ne pas publier ces références en tant qu'actifs web. La commande exige un dépôt propre et un dossier neuf extérieur au dépôt. Les secrets, données personnelles et historique Git complet restent séparés.
+
+**Création et vérification :** npm run heritage:backup -- "../human-first-backup-V2.0" puis npm run heritage:verify -- "../human-first-backup-V2.0". Le workflow de reprise mensuelle vérifie une copie et lance les tests depuis le code extrait dans un répertoire indépendant. Voir [le mode opératoire de reprise](docs/HERITAGE_RECOVERY.md).
+
 ## Éducation tout au long de la vie · V1.9 alpha
 
 Dans [Éducation et apprentissage](/library#education), 48 fiches originales FR/EN couvrent huit situations éducatives (éveil, premiers apprentissages, collège, lycée, reprise d'études adulte, études supérieures, formation professionnelle et transmission) et six matières. Les niveaux sont des repères indicatifs, non des programmes officiels ni des équivalences de diplôme. Chaque fiche propose un objectif, une question, une activité, une vérification et une idée de transmission, à faire hors écran ou oralement. Les 24 fiches pour les jeunes sont exclusivement destinées aux adultes accompagnants ; elles ne sont jamais transformées en parcours interactifs. Les 24 fiches adultes ont un parcours compatible avec Mon parcours et Studio, sans confirmation d'âge automatique.

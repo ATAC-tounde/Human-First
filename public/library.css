@@ -153,3 +153,19 @@ body.large-reading .other-pathway p{font-size:20px;line-height:1.7}
  body.print-education .education-card{break-inside:avoid}
  .education-card .occupation-label{display:block!important;font-size:10pt;margin:0 0 3mm}
 }
+
+.copy-verifier{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.copy-verifier h2{font-size:23px;margin:0 0 7px}
+.copy-verifier label{display:grid;gap:7px;max-width:640px;font-weight:650;font-size:14px}
+.copy-verifier input{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:7px;background:white}
+.verify-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.verify-result{border:1px solid var(--line);border-left:3px solid #72977c;background:#f8f9f5;border-radius:6px;padding:13px;overflow-wrap:anywhere;min-width:0}
+.verify-result h3{font-size:15px;line-height:1.4;margin:0}
+.verify-result p{font-size:14px;margin:6px 0}
+.verify-result .verify-compatibility{font-size:13px}
+.verify-result summary{font-size:13px}
+.verify-result.verify-failed{border-left-color:#ac5937;background:#f9eee8}
+#verify-summary:not(:empty){padding:10px 12px;background:#eef3e9;border-left:3px solid #72977c}
+#verify-clear{margin-top:12px}
+.verify-results{align-items:start}
+.archive-files input::file-selector-button,.copy-verifier input::file-selector-button{border:1px solid #9db09d;border-radius:4px;background:#edf2e8;color:var(--green);font:inherit;font-weight:650;padding:5px 9px;margin-right:8px;cursor:pointer}

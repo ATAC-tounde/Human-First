@@ -61,6 +61,14 @@
           <label><span data-copy="restore">Restaurer une archive JSON</span><input type="file" id="archive-import" accept=".json,application/json"></label>
           <label id="personal-label"><span data-copy="personal">Ajouter des référentiels personnels JSON</span><input type="file" id="archive-personal" accept=".json,application/json" multiple></label>
         </div>
+        <div class="copy-verifier">
+          <h2 data-copy="verifyTitle">Vérifier des copies de sauvegarde</h2>
+          <p data-copy="verifyIntro">Sélectionne jusqu’à trois fichiers JSON : vérifie leur intégrité, compare leur contenu et teste leur compatibilité avec Mon parcours sans les restaurer.</p>
+          <label><span data-copy="verifySelect">Choisir les copies JSON</span><input type="file" id="archive-verify" accept=".json,application/json" multiple></label>
+          <p id="verify-summary" role="status" aria-live="polite"></p>
+          <div id="verify-results" class="verify-results"></div>
+          <button type="button" class="hf-action hf-action--secondary" id="verify-clear" data-copy="verifyClear" hidden>Effacer la vérification</button>
+        </div>
         <p class="archive-note" data-copy="archiveNote">Tu peux inclure des packs exportés par Studio, à condition d’avoir le droit de les partager. Ne sélectionne pas de données de profil, d’élèves ou de documents confidentiels. Une restauration reste isolée, sans publication ; l’empreinte vérifie l’intégrité, pas l’authenticité.</p>
         <p id="archive-status" role="status" aria-live="polite"></p>
         <p id="archive-mode" hidden role="status"></p>

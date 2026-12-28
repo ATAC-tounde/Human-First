@@ -1,3 +1,4 @@
+import {verifyKnowledgeCopies} from './journey/archive-verifier.mjs';
 import {EDUCATION_PACK_ID,educationResources} from './journey/education.mjs';
 import {PROFESSIONAL_PACK_ID,professionalProfiles,professionalLevels,searchProfessions} from './journey/professions.mjs';
 import {offlineArchiveHtml} from './journey/offline-archive.mjs';
@@ -7,10 +8,19 @@ import {initialLanguage,syncLanguage} from './language.mjs';
 import {renderSiteHeader} from './ui/header.mjs';
 const $=id=>document.getElementById(id);
 let locale=initialLanguage(),live=currentKnowledge(),restored=null,originalArchive=null,liveArchiveRaw=null;
-let limit=3,careerLimit=6,educationLimit=6,activeView=location.hash==='#metiers'?'metiers':location.hash==='#education'?'education':'domains',busy=false,status=null;
+let limit=3,careerLimit=6,educationLimit=6,activeView=location.hash==='#metiers'?'metiers':location.hash==='#education'?'education':'domains',busy=false,status=null,verification=null;
 const view=()=>restored?.content??live;
 const copy={
- fr:{educationTab:'Éducation et apprentissage',educationTitle:'Apprendre à chaque étape de la vie',
+ fr:{verifyTitle:'Vérifier des copies de sauvegarde',verifyIntro:'Sélectionne jusqu’à trois fichiers JSON. Vérifie leur intégrité, compare leur contenu et teste la compatibilité avec Mon parcours, sans installer les données. Aucun fichier n’est envoyé.',
+ verifySelect:'Choisir les copies JSON',verifyClear:'Effacer la vérification',verifyDone:'Vérification terminée. Aucun contenu n’a été installé.',
+ verifyInvalid:'Copie illisible, trop volumineuse, incompatible avec le format de lecture ou intégrité incorrecte.',
+ verifyValid:'Intégrité vérifiée',verifyCompatible:'Référentiels compatibles avec le moteur actuel',verifyReadable:'Lecture possible ; reprise dans Mon parcours non compatible avec cette version',
+ verifyDate:'Date de l’archive',verifyFileHash:'SHA-256 du fichier',verifyContentHash:'SHA-256 du contenu',verifyVersion:'Format',
+ verifySingle:'Une copie contrôlée.',verifyIdentical:'Copies identiques octet pour octet.',verifySame:'Même patrimoine, fichiers ou dates d’archive différents.',
+ verifyDifferent:'Contenus différents, mais intègres. Conserve les versions et vérifie laquelle tu souhaites restaurer.',
+ verifySomeInvalid:'Une copie au moins n’a pas passé les contrôles. Ne remplace aucune sauvegarde valide.',
+ verifyLimit:'Choisis de un à trois fichiers JSON.',verifyCaveat:'Ces contrôles ne prouvent ni l’authenticité ni la véracité des contenus. Conserve plusieurs supports distincts.',
+ educationTab:'Éducation et apprentissage',educationTitle:'Apprendre à chaque étape de la vie',
  educationIntro:'Choisis une situation d’apprentissage et une matière. Pratique sur papier, à l’oral ou avec une personne volontaire.',
  educationLevel:'Situation d’apprentissage',educationSubject:'Matière',educationAllLevels:'Toutes les situations',educationAllSubjects:'Toutes les matières',
  educationPlaceholder:'Ex. lecture, proportion, création',educationGuidance:'Supports originaux non certifiés : niveaux indicatifs, sans équivalence de diplôme. Les mineurs bénéficient uniquement d’activités hors écran accompagnées par un adulte ; les parcours interactifs sont réservés aux adultes de 18 ans et plus.',
@@ -55,7 +65,16 @@ const copy={
  returned:'Catalogue actuel rétabli. Ta copie originale n’a pas été modifiée.',
  failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
  },
- en:{educationTab:'Education and learning',educationTitle:'Learn at every stage of life',
+ en:{verifyTitle:'Verify backup copies',verifyIntro:'Select up to three JSON files. Check their integrity, compare content and test compatibility with My Journey without installing any data. No files are sent.',
+ verifySelect:'Choose JSON copies',verifyClear:'Clear verification',verifyDone:'Verification complete. No content has been installed.',
+ verifyInvalid:'Unreadable, oversized or incompatible format, or failed integrity check.',
+ verifyValid:'Integrity verified',verifyCompatible:'Frameworks compatible with the current engine',verifyReadable:'Readable; recovery in My Journey is not compatible with this version',
+ verifyDate:'Archive date',verifyFileHash:'File SHA-256',verifyContentHash:'Content SHA-256',verifyVersion:'Format',
+ verifySingle:'One copy checked.',verifyIdentical:'Byte-for-byte identical copies.',verifySame:'Same knowledge content, distinct files or archive dates.',
+ verifyDifferent:'Different content, but intact copies. Retain the versions and check which to restore.',
+ verifySomeInvalid:'At least one copy failed the checks. Do not replace any valid backup.',
+ verifyLimit:'Choose one to three JSON files.',verifyCaveat:'These checks do not establish authenticity or factual accuracy. Keep copies on separate media.',
+ educationTab:'Education and learning',educationTitle:'Learn at every stage of life',
  educationIntro:'Choose a learning situation and a subject. Practise on paper, orally or with a willing participant.',
  educationLevel:'Learning situation',educationSubject:'Subject',educationAllLevels:'All learning situations',educationAllSubjects:'All subjects',
  educationPlaceholder:'E.g. reading, proportion, design',educationGuidance:'Original, non-certified resources: indicative levels, not diploma equivalence. Children and teenagers only receive adult-guided off-screen activities; interactive pathways remain reserved for adults aged 18 and over.',
@@ -318,6 +337,25 @@ $('education-print').addEventListener('click',()=>{
  document.body.classList.add('print-education');
  try{window.print();}catch(error){clearPrint();throw error;}
 });
+function renderVerification(){
+ const root=$('verify-results');root.replaceChildren();
+ $('verify-clear').hidden=!verification;
+ if(!verification){$('verify-summary').textContent='';return;}
+ if(verification.limit){$('verify-summary').textContent=w('verifyLimit');return;}
+ const summaryKeys={single:'verifySingle',identical:'verifyIdentical','same-content':'verifySame','different-content':'verifyDifferent',invalid:'verifySomeInvalid'};
+ $('verify-summary').textContent=w(summaryKeys[verification.comparison])+' '+w('verifyCaveat');
+ for(const item of verification.results){
+  const card=el('article','verify-result'+(item.valid?'':' verify-failed'));
+  card.append(el('h3',null,item.name||'JSON'),el('p',null,w(item.valid?'verifyValid':'verifyInvalid')));
+  if(item.valid){
+   card.append(el('p','verify-compatibility',w(item.compatible?'verifyCompatible':'verifyReadable')));
+   const details=el('details');details.append(el('summary',null,w('verifyVersion')+' · '+item.schema));
+   for(const [key,value] of [['verifyDate',item.createdAt],['verifyFileHash',item.fileSha256],['verifyContentHash',item.contentSha256]])details.append(block(key,value));
+   card.append(details);
+  }
+  root.append(card);
+ }
+}
 function renderStatus(){
  $('archive-status').textContent=status?(typeof w(status.key)==='function'?w(status.key)(status.arg):w(status.key)):'';
  $('archive-mode').hidden=!restored;
@@ -344,7 +382,7 @@ function renderLocale(){
  $('theme-filter').value=[...$('theme-filter').options].some(o=>o.value===theme)?theme:'all';$('stage-filter').value=stage;
  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=w(node.dataset.copy);
  $('sheet-search').placeholder=w('placeholder');
- updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
+ updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();renderVerification();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
 }
 function updateTextButton(){
  const large=document.body.classList.contains('large-reading');
@@ -366,7 +404,7 @@ $('language-switch').addEventListener('click',()=>{
 });
 async function archiveAction(operation){
  if(busy)return;busy=true;
- const controls=['archive-download','archive-text','archive-html','archive-import','archive-personal','archive-return'].map($);
+ const controls=['archive-download','archive-text','archive-html','archive-import','archive-personal','archive-return','archive-verify','verify-clear'].map($);
  controls.forEach(node=>node.disabled=true);setStatus('working');
  try{await operation();}catch{setStatus('failed');}finally{busy=false;controls.forEach(node=>node.disabled=false);}
 }
@@ -387,6 +425,15 @@ $('archive-html').addEventListener('click',()=>archiveAction(async()=>{
  const manifest=JSON.parse(await archiveRaw());
  download('human-first-knowledge-archive-'+schemaFor(view()).split('.').at(-1)+'.html',offlineArchiveHtml(view(),manifest),'text/html;charset=utf-8');setStatus('downloaded');
 }));
+$('archive-verify').addEventListener('change',event=>{
+ const files=[...event.target.files];event.target.value='';if(!files.length)return;
+ if(files.length>3){verification={limit:true};renderVerification();return;}
+ void archiveAction(async()=>{
+  const entries=await Promise.all(files.map(async file=>({name:file.name,bytes:file.size<=MAX_ARCHIVE_BYTES?new Uint8Array(await file.arrayBuffer()):null})));
+  verification=await verifyKnowledgeCopies(entries);renderVerification();setStatus('verifyDone');
+ });
+});
+$('verify-clear').addEventListener('click',()=>{verification=null;renderVerification();$('archive-verify').focus();});
 $('archive-import').addEventListener('change',event=>{
  const file=event.target.files[0];event.target.value='';if(!file)return;
  void archiveAction(async()=>{

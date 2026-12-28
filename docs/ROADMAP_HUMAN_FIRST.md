@@ -10,7 +10,7 @@ restent des portes de décision humaines.
 |---|---|---|
 | V1.8 — Professions | 36 métiers, recherche par domaine et modalité, liens directs, export HTML autonome | Déployé et vérifié |
 | V1.9 — Éducation | Fiches progressives sur huit situations éducatives et six matières ; impression individuelle et par sélection ; parcours adultes ; archive exacte avec lecture des anciennes versions | Recette V1.9 réussie : 179 tests, navigateur 320–1366 px, impression 1 et 6 pages, reprise v1/v2, lecture HTML hors connexion |
-| V2.0 — Continuité | Conservation des contenus des quatre piliers et du catalogue, procédure de reprise et vérification de copies, export indépendant et test de restauration historique | À faire |
+| V2.0 — Continuité | Conservation des contenus des quatre piliers et du catalogue, procédure de reprise et vérification de copies, export indépendant et test de restauration historique | Recette V2.0 : 183 tests, contrôle navigateur des copies hors ligne, sauvegarde du code et des corrigés réservée aux mainteneurs, workflow de reprise mensuelle |
 | V2.1 — Qualité du patrimoine | Identifiants, provenance, versions, état éditorial, signalements et journal des corrections/révisions, sans publication non validée | À faire |
 | V2.2 — Accessibilité et internationalisation | Navigation cohérente, tests clavier/zoom/taille écran, choix de langue persistant et architecture permettant l'ajout de langues sans écrasement des originaux | À faire |
 | V2.3 — Mise en service maîtrisée | Contrôles de sécurité et d'intégrité, procédure d'incident et de maintenance, recette finale et état de préparation visible et honnête | À faire |
