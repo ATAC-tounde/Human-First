@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {currentKnowledge,makeArchive} from '../public/journey/knowledge-archive.mjs';
+import {verifyKnowledgeCopies,sha256Bytes} from '../public/journey/archive-verifier.mjs';
+const enc=new TextEncoder();
+const asFile=(raw,name='archive.json')=>({name,bytes:enc.encode(raw)});
+test('V2.0 verifies exact file bytes, same content exported on different dates, and distinct valid versions',async()=>{
+ const payload=currentKnowledge(),a=await makeArchive(payload,'2026-12-28T15:00:00Z'),b=await makeArchive(payload,'2026-12-28T17:00:00Z');
+ const identical=await verifyKnowledgeCopies([asFile(a,'one.json'),asFile(a,'two.json')]);
+ assert.equal(identical.comparison,'identical');
+ assert.equal(identical.results[0].fileSha256,await sha256Bytes(enc.encode(a)));
+ assert.ok(identical.results.every(r=>r.valid&&r.compatible));
+ const same=await verifyKnowledgeCopies([asFile(a),asFile(b)]);
+ assert.equal(same.comparison,'same-content');
+ assert.notEqual(same.results[0].fileSha256,same.results[1].fileSha256);
+ assert.equal(same.results[0].contentSha256,same.results[1].contentSha256);
+ const old=structuredClone(payload);delete old.education;old.packs=old.packs.filter(e=>e.pack.id!=='education-adult');
+ const different=await verifyKnowledgeCopies([asFile(a),asFile(await makeArchive(old))]);
+ assert.equal(different.comparison,'different-content');
+ assert.ok(different.results.every(r=>r.valid&&r.compatible));
+ assert.equal(different.results[1].schema,'hf.knowledge.archive.v1');
+});
+test('V2.0 verification distinguishes integrity from restoration compatibility and never returns content',async()=>{
+ const payload=currentKnowledge();
+ payload.packs[0].pack.competencies[0].activities.think.fr+=' Version archivée différente.';
+ const a=await makeArchive(payload),result=await verifyKnowledgeCopies([asFile(a)]);
+ assert.equal(result.results[0].valid,true);assert.equal(result.results[0].compatible,false);
+ assert.equal(Object.hasOwn(result.results[0],'content'),false);
+ const corrupt=a.replace('Version archivée différente.','Version modifiée.');
+ const checks=await verifyKnowledgeCopies([asFile(a),asFile(corrupt),{name:'bad',bytes:new Uint8Array([0xff])}]);
+ assert.equal(checks.comparison,'invalid');
+ assert.deepEqual(checks.results.map(r=>r.valid),[true,false,false]);
+ assert.equal((await verifyKnowledgeCopies([{name:'oversized',bytes:new Uint8Array(2_000_001)}])).results[0].valid,false);
+ await assert.rejects(verifyKnowledgeCopies([]),/one to three/);
+ await assert.rejects(verifyKnowledgeCopies([1,2,3,4]),/one to three/);
+});

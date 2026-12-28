@@ -1,0 +1,36 @@
+name: Human First recovery drill
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 4 1 * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/heritage-recovery.yml'
+      - 'scripts/heritage-backup.mjs'
+      - 'scripts/pillar-snapshot.mjs'
+      - 'public/journey/knowledge-archive.mjs'
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create and independently verify release snapshot
+        run: |
+          npm run heritage:backup -- "$RUNNER_TEMP/hf-heritage"
+          npm run heritage:verify -- "$RUNNER_TEMP/hf-heritage"
+      - name: Recover source in a fresh directory, run checks
+        run: |
+          unzip -t "$RUNNER_TEMP/hf-heritage/source.zip"
+          mkdir "$RUNNER_TEMP/hf-restored"
+          unzip -q "$RUNNER_TEMP/hf-heritage/source.zip" -d "$RUNNER_TEMP/hf-restored"
+          cd "$RUNNER_TEMP/hf-restored"
+          npm run check
+      # Intentionally do not upload answer references or source snapshots as
+      # public workflow artifacts. Record only the test result and manifest.
