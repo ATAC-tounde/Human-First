@@ -1,6 +1,6 @@
 # Human First — préparation à un usage durable
 
-## V2.0 alpha : éducation, métiers et continuité du patrimoine
+## V2.1 alpha : éducation, métiers, continuité et gouvernance du patrimoine
 
 Le patrimoine (contenus versionnés) est distinct de la progression (portfolio et coffre chiffré). On ne mesure pas ni ne prétend sauvegarder l'intelligence biologique d'un individu. On conserve les savoirs explicites, les raisonnements, les méthodes, les exemples, les langues et les savoir-faire transmissibles, sans rendre une personne dépendante de la plateforme.
 
@@ -16,7 +16,7 @@ Le patrimoine (contenus versionnés) est distinct de la progression (portfolio e
 
 `hf.knowledge.archive.v1` est un objet JSON UTF-8 : schéma, date, producteur déclaré, avertissement, payload (étapes de vie, thèmes et packs versionnés avec rôle), digest SHA-256. Le digest couvre l'objet sans `sha256`, sérialisé avec clés d'objet triées et ordre des tableaux conservé. C'est une vérification d'intégrité sémantique, pas une signature ni une preuve de vérité.
 
-Le schéma hf.knowledge.archive.v2 étend ce format avec le catalogue éducatif versionné, les niveaux et leurs modes guidés, les matières et les 48 ressources. Une validation stricte vérifie que chaque fiche existe et que les 24 parcours adultes correspondent exactement à leur projection ; aucune fiche guidée n’est projetée. Les archives v1 restent acceptées avec leur schéma original.
+Le schéma hf.knowledge.archive.v2 étend ce format avec le catalogue éducatif versionné, les niveaux et leurs modes guidés, les matières et les 48 ressources. Une validation stricte vérifie que chaque fiche existe et que les 24 parcours adultes correspondent exactement à leur projection ; aucune fiche guidée n’est projetée. Les archives v1 restent acceptées avec leur schéma original. V2.1 ajoute le schéma v3, contenant le journal éditorial et l’index public des quatre piliers ; les archives v1 et v2 restent acceptées sans substitution du journal.
 
 L’archive actuelle conserve les 4 packs de base et 19 bibliothèques intégrées de V1.9 (123 compétences et 82 parcours au total), ainsi que les packs personnels ajoutés volontairement et validés, sans portfolio ni secrets. Le TXT et le HTML autonome bilingues permettent la lecture indépendante d'un logiciel propriétaire. Le HTML ne contient aucun script ni ressource distante ; il n’est pas un format de restauration. Le JSON des versions antérieures demeure consultable et vérifiable sans substitution de contenus. Les exercices des piliers historiques, le code et les fichiers multimédias ne sont pas inclus dans le JSON public. V2.0 propose une sauvegarde distincte de mainteneur, avec code et actifs exacts du commit, catalogue complet des quatre piliers et empreintes SHA-256. Les corrigés ne deviennent pas des actifs publics. Préserver les exports Studio complets séparément si les brouillons, auteurs et historique de revue doivent être conservés.
 
@@ -34,7 +34,7 @@ L’archive actuelle conserve les 4 packs de base et 19 bibliothèques intégré
 | Catalogue | Amorçage transversal bilingue | Cartographie des sous-domaines et métiers, couverture mesurable, référentiels sourcés, validation pluridisciplinaire et interculturelle |
 | Tous âges | Supports hors écran accompagnés, session interactive 18+ | Évaluation pédagogique et de sécurité par spécialistes, consultation des familles, conformité par territoire ; pas de collecte superflue |
 | Continuité | Export/restauration locale versionnés, comparateur d’intégrité, sauvegarde versionnée de mainteneur et test de reprise mensuel | Tests de reprise périodiques sur plusieurs appareils et versions, stratégie de copies et miroir indépendant, migration réversible |
-| Qualité | Tests d'intégrité, de fonctionnalité et de structure | Revues de fond indépendantes, licences/provenances vérifiées, corrections traçables, validation des traductions |
+| Qualité | Tests d’intégrité et de structure, registre de provenance et journal de corrections, procédure de signalement | Revues de fond indépendantes, licences/provenances vérifiées, corrections traçables, validation des traductions |
 | Accessibilité | Menu fixe, FR/EN, lecture agrandie et impression | Audit humain clavier, lecteur d'écran, contrastes, navigateurs, faible débit, langues supplémentaires |
 | Sécurité | Contenu local et restauration isolée | Modèle de menace, tests indépendants, procédure d'incident, mécanisme de révocation/correction et contrôle d'intégrité |
 | Pérennité | Dépôt et hébergement existants, pas de nouveau service payant | Gouvernance de patrimoine, archivage du code et des contenus hors hébergeur, responsabilités éditoriales et maintenance |

@@ -78,6 +78,7 @@
           <button type="button" id="domain-tab" aria-controls="domain-view" aria-pressed="true" data-copy="domainTab">Domaines et étapes de vie</button>
           <button type="button" id="education-tab" aria-controls="education" aria-pressed="false" data-copy="educationTab">Éducation et apprentissage</button>
           <button type="button" id="career-tab" aria-controls="metiers" aria-pressed="false" data-copy="careerTab">Métiers et formations</button>
+          <button type="button" id="editorial-tab" aria-controls="qualite" aria-pressed="false" data-copy="editorialTab">Qualité des contenus</button>
         </div>
         <button type="button" class="hf-action hf-action--secondary" id="large-text" aria-pressed="false" data-copy="largeText">Agrandir le texte</button>
       </div>
@@ -143,6 +144,42 @@
         <section class="knowledge-group education-results" aria-labelledby="education-title"><div class="sheet-grid" id="education-results"></div></section>
         <p id="education-empty" hidden data-copy="empty">Aucun résultat.</p>
         <button type="button" id="education-more" class="hf-action hf-action--secondary" data-copy="educationMore" hidden>Voir plus de fiches</button>
+      </section>
+      <section id="qualite" aria-labelledby="editorial-title" hidden>
+        <div class="library-controls">
+          <div class="library-controls-heading"><h2 id="editorial-title" tabindex="-1" data-copy="editorialTitle">Provenance et qualité des connaissances</h2></div>
+          <p class="group-summary" data-copy="editorialIntro">Retrouve la version d’un support, sa provenance déclarée et ses limites. Prépare un signalement sans transmettre de données personnelles.</p>
+          <div class="library-fields editorial-fields">
+            <label><span data-copy="editorialKind">Type de contenu</span><select id="editorial-kind"></select></label>
+            <label><span data-copy="search">Rechercher</span><input id="editorial-search" type="search" maxlength="120" autocomplete="off"></label>
+            <button type="button" id="editorial-clear" class="hf-action hf-action--secondary" data-copy="clear" hidden>Effacer les filtres</button>
+          </div>
+          <p class="career-guidance" data-copy="editorialGuidance">Une provenance déclarée ou une empreinte d’intégrité ne prouve ni l’exactitude ni la certification des contenus.</p>
+          <p id="editorial-count" role="status" aria-live="polite"></p>
+        </div>
+        <section class="editorial-records" aria-labelledby="editorial-title"><div class="sheet-grid" id="editorial-results"></div></section>
+        <p id="editorial-empty" hidden data-copy="empty">Aucun résultat.</p>
+        <button type="button" id="editorial-more" class="hf-action hf-action--secondary" data-copy="editorialMore" hidden>Voir plus de contenus</button>
+        <section class="editorial-report" id="report-panel" aria-labelledby="report-title" hidden>
+          <div class="library-controls-heading"><h2 id="report-title" tabindex="-1" data-copy="reportTitle">Préparer un signalement</h2><button id="report-close" type="button" class="hf-action hf-action--secondary" data-copy="reportClose">Fermer</button></div>
+          <p id="report-resource"></p>
+          <form id="report-form" novalidate>
+            <label><span data-copy="reportCategory">Type de signalement</span><select id="report-category"></select></label>
+            <label><span data-copy="reportDescription">Décris le problème et, si possible, la correction proposée (8 à 1 000 caractères).</span><textarea id="report-description" rows="5" maxlength="1000" minlength="8" required></textarea></label>
+            <p class="career-guidance" data-copy="reportPrivacy">Ne saisis aucun nom, donnée d’élève, dossier confidentiel ou information de santé. Le brouillon reste local ; aucune publication automatique.</p>
+            <div class="archive-actions">
+              <button type="submit" class="hf-action hf-action--primary" data-copy="reportDownload">Télécharger le signalement JSON</button>
+              <a class="hf-action hf-action--secondary" href="https://github.com/ATAC-tounde/Human-First/issues/new?template=content-feedback.yml" target="_blank" rel="noopener noreferrer" data-copy="reportIssue">Ouvrir le formulaire public GitHub</a>
+            </div>
+            <p class="career-guidance" data-copy="reportIssueNote">GitHub est un espace public, avec connexion éventuellement requise. Relis et enlève toute information privée avant de publier toi-même le signalement.</p>
+            <p id="report-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <details class="editorial-journal" id="editorial-journal">
+          <summary data-copy="editorialJournal">Journal des corrections et évolutions</summary>
+          <p id="editorial-journal-note"></p>
+          <div id="editorial-events"></div>
+        </details>
       </section>
       <section class="library-footnote" aria-labelledby="about-title">
         <h2 id="about-title" data-copy="aboutTitle">À propos des fiches</h2>

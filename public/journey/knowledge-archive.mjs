@@ -7,9 +7,11 @@ import {installedPacks} from './packs.mjs';
 import {starterLibraries} from './libraries.mjs';
 import {atlasThemes,lifeStages} from './atlas.mjs';
 import {educationCatalogue,educationLevels,educationSubjects,EDUCATION_PACK_ID,projectEducationPack} from './education.mjs';
+import {editorialJournal,validateEditorialJournal,assertLiveEditorial} from './editorial.mjs';
 export const LEGACY_ARCHIVE_SCHEMA='hf.knowledge.archive.v1';
-export const ARCHIVE_SCHEMA='hf.knowledge.archive.v2';
-export const schemaFor=payload=>Object.hasOwn(payload,'education')?ARCHIVE_SCHEMA:LEGACY_ARCHIVE_SCHEMA;
+export const EDUCATION_ARCHIVE_SCHEMA='hf.knowledge.archive.v2';
+export const ARCHIVE_SCHEMA='hf.knowledge.archive.v3';
+export const schemaFor=payload=>Object.hasOwn(payload,'editorial')?ARCHIVE_SCHEMA:Object.hasOwn(payload,'education')?EDUCATION_ARCHIVE_SCHEMA:LEGACY_ARCHIVE_SCHEMA;
 export const MAX_ARCHIVE_BYTES=2_000_000;
 export const MAX_PACK_BYTES=150_000;
 const enc=new TextEncoder();
@@ -98,7 +100,9 @@ function validateEducation(education,packs){
 }
 export function validateArchivePayload(payload){
  bounded(payload);
- assert(exact(payload,Object.hasOwn(payload??{},'education')?['stages','themes','packs','education']:['stages','themes','packs']),'Invalid archive payload');
+ const schema=schemaFor(payload??{});
+ assert(exact(payload,schema===ARCHIVE_SCHEMA?['stages','themes','packs','education','editorial']:schema===EDUCATION_ARCHIVE_SCHEMA?['stages','themes','packs','education']:['stages','themes','packs']),'Invalid archive payload');
+ if(schema===ARCHIVE_SCHEMA)validateEditorialJournal(payload.editorial);
  assert(Array.isArray(payload.stages)&&payload.stages.length===lifeStages.length,'Invalid life stages');
  const stageIds=lifeStages.map(s=>s.id);
  for(let i=0;i<lifeStages.length;i++){
@@ -139,11 +143,11 @@ export function validateArchivePayload(payload){
  return registry;
 }
 export function currentKnowledge(){
- const result=clone({stages:lifeStages,themes:atlasThemes,education:educationCatalogue,packs:[
+ const result=clone({stages:lifeStages,themes:atlasThemes,education:educationCatalogue,editorial:editorialJournal,packs:[
   ...installedPacks.map(pack=>({role:'base',pack})),
   ...starterLibraries.map(lib=>({role:'library',pack:lib.pack}))
  ]});
- validateArchivePayload(result);
+ validateArchivePayload(result);assertLiveEditorial(result);
  return result;
 }
 export function appendPersonalPacks(payload,rawPacks){
@@ -172,7 +176,7 @@ export async function restoreArchive(raw){
  assert(typeof raw==='string'&&enc.encode(raw).byteLength<=MAX_ARCHIVE_BYTES,'Archive too large');
  let data;try{data=JSON.parse(raw);}catch{throw new TypeError('Invalid archive JSON');}
  bounded(data);
- assert(exact(data,['schema','createdAt','producer','notice','payload','sha256'])&&[LEGACY_ARCHIVE_SCHEMA,ARCHIVE_SCHEMA].includes(data.schema),'Unsupported archive schema');
+ assert(exact(data,['schema','createdAt','producer','notice','payload','sha256'])&&[LEGACY_ARCHIVE_SCHEMA,EDUCATION_ARCHIVE_SCHEMA,ARCHIVE_SCHEMA].includes(data.schema),'Unsupported archive schema');
  assert(typeof data.createdAt==='string'&&Number.isFinite(Date.parse(data.createdAt))&&typeof data.producer==='string'&&typeof data.notice==='string'&&typeof data.sha256==='string'&&/^[a-f0-9]{64}$/.test(data.sha256),'Invalid archive manifest');
  const {sha256,...body}=data;
  assert(await digest(body)===sha256,'SHA-256 mismatch; the archive may be damaged');
@@ -205,6 +209,14 @@ export function readableArchive(payload,manifest=null){
     lines.push('--- '+resource.id+' ---');pair('Matière / Subject:',subjects.find(s=>s.id===resource.subject).label);
     for(const key of educationFields)pair(key+':',resource[key]);
    }
+  }
+ }
+ if(payload.editorial){
+  lines.push('=== JOURNAL ÉDITORIAL / EDITORIAL JOURNAL '+payload.editorial.version+' ===');pair('Note / Notice:',payload.editorial.notice);
+  for(const item of payload.editorial.pillars){lines.push('--- '+item.id+'@'+item.version+' ---');pair('Titre / Title:',item.title);pair('Résumé / Summary:',item.summary);}
+  for(const event of payload.editorial.events){
+   lines.push('--- '+event.id+' ---','Date: '+event.date,'Type: '+event.kind,'Target / Cible: '+event.target,'Version: '+(event.previousVersion??'—')+' / '+event.version);
+   pair('Évolution / Change:',event.summary);pair('Motif / Rationale:',event.rationale);
   }
  }
  for(const {role,pack} of payload.packs){

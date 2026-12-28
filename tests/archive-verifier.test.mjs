@@ -14,7 +14,7 @@ test('V2.0 verifies exact file bytes, same content exported on different dates, 
  assert.equal(same.comparison,'same-content');
  assert.notEqual(same.results[0].fileSha256,same.results[1].fileSha256);
  assert.equal(same.results[0].contentSha256,same.results[1].contentSha256);
- const old=structuredClone(payload);delete old.education;old.packs=old.packs.filter(e=>e.pack.id!=='education-adult');
+ const old=structuredClone(payload);delete old.education;delete old.editorial;old.packs=old.packs.filter(e=>e.pack.id!=='education-adult');
  const different=await verifyKnowledgeCopies([asFile(a),asFile(await makeArchive(old))]);
  assert.equal(different.comparison,'different-content');
  assert.ok(different.results.every(r=>r.valid&&r.compatible));
