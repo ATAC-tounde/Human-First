@@ -56,7 +56,6 @@ function renderCards(){
  focusCards(locale).forEach((item,index)=>{
   const button=document.createElement('button');
   button.className='focus-card';button.type='button';
-  button.setAttribute('aria-label',`${phrases[locale].chooseCard} : ${item.title}`);
   const top=document.createElement('span');top.className='number';top.textContent=`FOCUS 0${index+1}`;
   const content=document.createElement('div');
   const heading=document.createElement('h3');heading.textContent=item.title;
@@ -102,7 +101,7 @@ function render(){
  txt('reflect-label',p.reflect);txt('reflect-title',p.reflectTitle);txt('reflect-lead',p.reflectLead);
  txt('focus-reflection-label',p.notes);$('focus-reflection').placeholder=p.noteExample;txt('focus-end',p.finish);txt('focus-print',p.print);
  txt('focus-privacy',p.privacy);txt('focus-footer-text',p.footer);
- txt('language-switch',locale==='fr'?'EN':'FR');$('language-switch').setAttribute('aria-label',locale==='fr'?'Switch to English':'Passer en français');
+ txt('language-switch',locale==='fr'?'EN':'FR');$('language-switch').setAttribute('aria-label',locale==='fr'?'EN : Switch to English':'FR : Passer en français');
  renderSiteHeader(locale);
  $('focus-picker').hidden=phase!=='choose';
  $('focus-activity').hidden=phase!=='activity';

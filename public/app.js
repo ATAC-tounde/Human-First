@@ -104,7 +104,7 @@ async function guarded(action, errorId='workspace-error') {
   finally{locked=false;}
 }
 function createCard(ex,index) {
-  const btn=document.createElement('button');btn.type='button';btn.className='exercise-card';btn.setAttribute('aria-label',`${w('start')} ${ex.title}`);
+  const btn=document.createElement('button');btn.type='button';btn.className='exercise-card';
   const top=document.createElement('div');top.className='card-top';
   const num=document.createElement('span');num.className='card-index';num.textContent=`${w('challenge')} ${String(index+1).padStart(2,'0')}`;
   const tag=document.createElement('span');tag.className='card-tag';tag.textContent=ex.category;
@@ -352,7 +352,7 @@ function updateLanguageSwitch() {
   syncLanguage(locale);
   renderSiteHeader(locale);
   const btn=$('language-switch');btn.textContent=locale==='fr'?'EN':'FR';
-  btn.setAttribute('aria-label',locale==='fr'?'Switch to English':'Passer en français');
+  btn.setAttribute('aria-label',locale==='fr'?'EN : Switch to English':'FR : Passer en français');
   const url='/focus?lang='+locale;
   $('focus-nav-link').href=url;
   $('focus-hero-link').href=url;

@@ -171,7 +171,7 @@ test('i18n: actual Studio UI translation preserves unsaved form fields and recom
   assert.equal(textNode.nodeValue,'Framework settings');
   assert.equal(root.treeTitle,'Scientific reasoning');
   assert.equal(root.previewTitle,'Independent learning');
-  assert.equal(button.attrs['aria-label'],'Switch to French');
+  assert.equal(button.attrs['aria-label'],'FR : Switch to French');
   assert.equal(link.href,'/journey?lang=en');
   // The draft remains in the same editor inputs throughout the toggle.
   assert.deepEqual(elements.map(e=>e.value),Object.values(original));
@@ -179,7 +179,7 @@ test('i18n: actual Studio UI translation preserves unsaved form fields and recom
   refresh('fr');
   assert.equal(textNode.nodeValue,'Paramètres du référentiel');
   assert.equal(root.treeTitle,'Raisonnement scientifique');
-  assert.equal(button.attrs['aria-label'],'Passer en anglais');
+  assert.equal(button.attrs['aria-label'],'EN : Passer en anglais');
   assert.equal(link.href,'/journey?lang=fr');
   assert.deepEqual(elements.map(e=>e.value),Object.values(original));
   assert.equal(drawCount,2);

@@ -4,6 +4,14 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Lecture internationale et accessibilité · V2.2 alpha
+
+Navigation clavier et lien d'évitement cohérents sur les sept pages ; contrastes
+corrigés et taille de lecture persistante. Le lecteur conserve les originaux et
+accepte des compagnons de traduction locaux : 192 supports éligibles, huit fiches
+espagnoles non révisées pour démarrer. Les langues d'interface restent FR/EN.
+Voir [la procédure de traduction](docs/TRANSLATION_COMPANIONS.md).
+
 ## Provenance et gouvernance éditoriale · V2.1 alpha
 
 [Qualité des contenus](/library#qualite) permet de retrouver 459 références typées (packs, compétences, parcours, fiches, adaptations, métiers, éducation et index public des quatre piliers), leurs identifiants, versions, provenance déclarée et limites. Ces références ne sont pas 459 compétences distinctes. Les fiches donnent accès à leur provenance en un clic. Le signalement local indique la référence et sa version, sans envoi automatique ; une contribution publique GitHub est facultative et doit exclure les données personnelles.

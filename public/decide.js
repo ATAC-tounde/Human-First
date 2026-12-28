@@ -141,7 +141,6 @@ function renderCards(){
     const description=document.createElement('span');description.textContent=scenario.short;
     const action=document.createElement('span');action.className='card-action';action.textContent=copy().choose+' ';
     button.append(n,heading,description,action);
-    button.setAttribute('aria-label',`${copy().choose}: ${scenario.title}`);
     button.addEventListener('click',()=>start(scenario.id));root.append(button);
   });
 }
