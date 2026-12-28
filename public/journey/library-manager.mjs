@@ -40,3 +40,19 @@ export function requestedStarterLibrary(search=''){
  const id=new URLSearchParams(search).get('library');
  return starterLibraries.find(library=>library.id===id)??null;
 }
+
+/** One shared search contract for Journey and Studio. No query is saved or sent. */
+export function filterLibraries(query,locale='fr'){
+ const language=locale==='en'?'en':'fr';
+ const norm=x=>String(x??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+ const terms=norm(query).trim().split(/\s+/).filter(Boolean);
+ return starterLibraries.filter(lib=>{
+  const text=norm([lib.id,lib.pack.title[language],lib.summary[language],
+   ...lib.pack.competencies.flatMap(s=>[s.title[language],s.outcome[language],...s.tags])].join(' '));
+  return terms.every(q=>text.includes(q));
+ });
+}
+export const libraryBrowserCopy={
+ fr:{search:'Rechercher une bibliothèque',placeholder:'Titre ou compétence…',more:'Voir plus de bibliothèques',count:(n,total)=>n+' bibliothèque(s) sur '+total},
+ en:{search:'Search libraries',placeholder:'Title or skill…',more:'Show more libraries',count:(n,total)=>n+' of '+total+' libraries'}
+};

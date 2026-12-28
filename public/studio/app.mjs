@@ -1,7 +1,8 @@
 /** HUMAN FIRST Studio. No fetch, external API, analytics or storage of authored content.\n * Only the two-letter interface language may be persisted locally. */
 import {installedPacks} from '../journey/packs.mjs';
 import '../ui/header.mjs';
-import {starterLibraries,libraryActions} from '../journey/libraries.mjs';
+import {libraryActions} from '../journey/libraries.mjs';
+import {filterLibraries,libraryBrowserCopy} from '../journey/library-manager.mjs';
 import {initialLanguage} from '../language.mjs';
 import {studioText,renderStudioLanguage,refreshStudioPanels} from './translations.mjs';
 import {makeDocument,renamePack,editDraft,validateDocument,requestReview,approveDocument,
@@ -16,7 +17,7 @@ const create=(tag,className,content)=>{const n=document.createElement(tag);if(cl
 const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 const deep=x=>JSON.parse(JSON.stringify(x));
 let doc=makeDocument(),selection={kind:'pack',id:null},dirty=false;
-let activeTemplateId=null,activeTemplateAuditLength=null;
+let activeTemplateId=null,activeTemplateAuditLength=null,libraryLimit=6;
 const confirmAction=message=>window.confirm(tr(message));
 const promptAction=(message,defaultValue)=>window.prompt(tr(message),defaultValue);
 function refreshStudioLanguage(){
@@ -178,8 +179,13 @@ function showValidation(){const r=validateDocument(doc,installedPacks);
 }
 function drawLibraryTemplates(){
  const list=$('studio-library-list');list.replaceChildren();
- const action=libraryActions[locale];
- for(const library of starterLibraries){
+ const action=libraryActions[locale],browser=libraryBrowserCopy[locale];
+ const search=$('studio-library-search'),more=$('studio-library-more');
+ $('studio-library-search-label').textContent=browser.search;search.placeholder=browser.placeholder;
+ const matches=filterLibraries(search.value,locale),visible=matches.slice(0,libraryLimit);
+ $('studio-library-count').textContent=browser.count(visible.length,matches.length);
+ more.textContent=browser.more;more.hidden=visible.length>=matches.length;
+ for(const library of visible){
   const selected=activeTemplateId===library.id&&doc.pack.id===library.id&&
     doc.status==='draft'&&!dirty&&doc.audit.length===activeTemplateAuditLength&&
     JSON.stringify(doc.pack)===JSON.stringify(library.pack);
@@ -218,6 +224,8 @@ function renderReviewChecks(){const c=$('review-checks');const labels={accuracy:
 function renderPreview(focus=true){const result=previewDocument(doc,installedPacks,locale);const box=$('preview-body');box.replaceChildren();box.append(create('p',null,`${result.pathway.title} · ${result.plan.length} compétence(s) · temps indicatif ${result.workload.totalMinutesIndicative} min`));
  for(const x of result.plan){const card=create('article','preview-item');card.append(create('h3',null,`${x.order}. ${x.title}`),create('p',null,x.outcome),create('p',null,`${x.explanation} / ${x.pillars.think}`));box.append(card);} $('preview-panel').hidden=false;if(focus){$('preview-title').focus();$('preview-panel').scrollIntoView({behavior:'smooth',block:'start'});}}
 function events(){
+ $('studio-library-search').addEventListener('input',()=>{libraryLimit=6;drawLibraryTemplates();});
+ $('studio-library-more').addEventListener('click',()=>{const first=libraryLimit;libraryLimit+=6;drawLibraryTemplates();$('studio-library-list').querySelectorAll('button')[first]?.focus();});
  $('language-switch').addEventListener('click',()=>{
   locale=locale==='en'?'fr':'en';
   const newUrl=new URL(location.href);newUrl.searchParams.set('lang',locale);

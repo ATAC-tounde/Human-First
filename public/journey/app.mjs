@@ -1,7 +1,8 @@
 import {installedPacks} from './packs.mjs';
 import {starterLibraries,libraryActions} from './libraries.mjs';
-import {addStarterLibrary,bundledReferences,isBundledCopy,requestedStarterLibrary} from './library-manager.mjs';
+import {addStarterLibrary,bundledReferences,isBundledCopy,requestedStarterLibrary,filterLibraries,libraryBrowserCopy} from './library-manager.mjs';
 import {everydayPack} from './everyday.mjs';
+import {restoreArchive,prepareArchiveJourney,MAX_ARCHIVE_BYTES} from './knowledge-archive.mjs';
 import {initialLanguage,syncLanguage} from '../language.mjs';
 import {renderSiteHeader} from '../ui/header.mjs';
 import {availableFormative,makeFormativeObservation} from './assessment.mjs';
@@ -21,6 +22,7 @@ let importedPacks=[];
 const $=id=>document.getElementById(id);
 let locale=initialLanguage();
 let preselectedLibrary=requestedStarterLibrary(location.search);
+let archiveBusy=false,archiveRestoreStatus=null,libraryLimit=6,archiveEpoch=0;
 let program=null;
 let events=[];
 let formative=[];
@@ -122,6 +124,11 @@ fr:{
  dashboardMetricsAria:'Récapitulatif des étapes déclarées',practicePillarsAria:'Choisir une modalité de pratique',
  practiceProgressAria:'Étapes personnelles facultatives',searchGroupAria:'Retrouver mes compétences',
  libraryConflict:'Identifiant déjà utilisé par un pack différent',libraryResume:'Ouvrir le parcours',
+ knowledgeArchiveTitle:'Restaurer une archive complète de savoirs',
+ knowledgeArchiveHelp:'Dans une séance vide, ouvre une archive JSON de la Bibliothèque pour retrouver les référentiels compatibles. Tu pourras ensuite rouvrir ton portfolio séparément. Rien n’est publié.',
+ archiveChecking:'Vérification de l’archive…',archiveOccupied:'Commence dans un nouvel onglet Mon parcours sans sélection : cette séance contient déjà des bibliothèques ou un programme.',
+ archiveRecovered:n=>n+' référentiel(s) rétabli(s) dans cet onglet. Aucun programme créé. Vérifie les contenus puis confirme ton âge pour commencer, ou rouvre ton portfolio.',
+ archiveInvalid:'Archive illisible, altérée ou incompatible avec les référentiels de base actuels. Consulte-la dans la Bibliothèque. Rien n’a été remplacé.',
  libraryHeading:'Bibliothèques prêtes à charger',
  libraryIntro:"Choisis une bibliothèque : un clic l'ajoute à tes objectifs. Ces exemples pédagogiques FR/EN ne sont ni certifiés ni évalués par des experts. Ils restent dans cet onglet.",
  libraryDownload:'Télécharger un exemple JSON',libraryStudio:'Créer ma bibliothèque dans Studio ',
@@ -173,6 +180,11 @@ en:{
  dashboardMetricsAria:'Self-declared steps summary',practicePillarsAria:'Choose a learning mode',
  practiceProgressAria:'Optional personal progress markers',searchGroupAria:'Find my skills',
  libraryConflict:'ID already used by a different pack',libraryResume:'Open this pathway',
+ knowledgeArchiveTitle:'Restore a complete knowledge archive',
+ knowledgeArchiveHelp:'In an empty session, open a Library JSON archive to restore compatible frameworks. You can reopen your portfolio separately afterwards. Nothing is published.',
+ archiveChecking:'Checking the archive…',archiveOccupied:'Start in a new My Journey tab without a selection: this session already contains libraries or a pathway.',
+ archiveRecovered:n=>n+' framework(s) restored in this tab. No pathway created. Review the content and confirm your age to start, or reopen your portfolio.',
+ archiveInvalid:'Unreadable, damaged or incompatible archive for the current base frameworks. Inspect it in the Library. Nothing was replaced.',
  libraryHeading:'Ready-to-use knowledge libraries',
  libraryIntro:'Choose a library: one click adds its learning goals. These bilingual demonstrations are not certified or independently reviewed. They stay in this tab.',
  libraryDownload:'Download a JSON example',libraryStudio:'Create my own library in Studio ',
@@ -206,6 +218,7 @@ function renderLocale(){
  }
  document.querySelector('[data-text="aliasesLabel"]').textContent=locale==='en'?'Load an equivalence map for older catalogs (optional)':'Table d’équivalences pour anciens référentiels (facultative)';
  renderSiteHeader(locale);
+ renderArchiveRestoreStatus();
  $('program-search').placeholder=w('searchPlaceholder');
  $('dashboard-metrics').setAttribute('aria-label',w('dashboardMetricsAria'));
  $('practice-pillar-choices').setAttribute('aria-label',w('practicePillarsAria'));
@@ -230,8 +243,13 @@ function renderLibraryCards(){
  const loadedFromLink=preselectedLibrary&&importedPacks.some(pack=>isBundledCopy(pack,preselectedLibrary.pack));
  notice.hidden=!loadedFromLink;
  notice.textContent=loadedFromLink?(locale==='en'?'Library loaded: ':'Bibliothèque chargée : ')+local(preselectedLibrary.pack.title)+(locale==='en'?'. Confirm your age and choose Create my pathway to start.':'. Confirme ton âge et choisis Créer mon parcours pour commencer.'):'';
- const action=libraryActions[locale];
- for(const library of starterLibraries){
+ const action=libraryActions[locale],browser=libraryBrowserCopy[locale];
+ const search=$('journey-library-search'),more=$('journey-library-more');
+ $('journey-library-search-label').textContent=browser.search;search.placeholder=browser.placeholder;
+ const matches=filterLibraries(search.value,locale),visible=matches.slice(0,libraryLimit);
+ $('journey-library-count').textContent=browser.count(visible.length,matches.length);
+ more.textContent=browser.more;more.hidden=visible.length>=matches.length;
+ for(const library of visible){
   const existing=importedPacks.find(pack=>pack.id===library.id);
   const loaded=isBundledCopy(existing,library.pack);
   const conflict=Boolean(existing)&&!loaded;
@@ -644,13 +662,13 @@ function renderProgram(){
 }
 function resetAll(){
  closeFormative();closePractice();aliasManifest=null;$('alias-state').textContent='';
- registry=createRegistry(installedPacks);importedPacks.length=0;
+ registry=createRegistry(installedPacks);importedPacks.length=0;archiveEpoch++;archiveRestoreStatus=null;renderArchiveRestoreStatus();
  if(preselectedLibrary){
   preselectedLibrary=null;const url=new URL(location.href);url.searchParams.delete('library');history.replaceState(null,'',url);
  }
  program=null;events=[];formative=[];familiarity={};
  $('program-search').value='';$('program-filter').value='all';
- $('profile-form').reset();$('result').hidden=true;
+ $('profile-form').reset();libraryLimit=6;$('journey-library-search').value='';$('result').hidden=true;
  $('workshops').reset();$('workshop-status').textContent='';$('resume-status').textContent='';
  $('workshop-adult').removeAttribute('aria-invalid');
  renderLibraryCards();renderPathways();message(w('cleared'));
@@ -788,6 +806,28 @@ async function loadPack(input) {
    message(w('packAdded'));
  }catch(error){message(w('packFailed')+error.message);}
 }
+function renderArchiveRestoreStatus(){
+ const node=$('knowledge-archive-status');
+ if(!node)return;
+ node.textContent=archiveRestoreStatus?(typeof w(archiveRestoreStatus.key)==='function'?w(archiveRestoreStatus.key)(archiveRestoreStatus.n):w(archiveRestoreStatus.key)):'';
+}
+async function loadKnowledgeArchive(input){
+ const file=input.files?.[0];input.value='';if(!file||archiveBusy)return;
+ function status(key,n){archiveRestoreStatus={key,n};renderArchiveRestoreStatus();}
+ if(program||importedPacks.length){status('archiveOccupied');return;}
+ const epoch=archiveEpoch;archiveBusy=true;input.disabled=true;status('archiveChecking');
+ try{
+  if(file.size>MAX_ARCHIVE_BYTES)throw new TypeError('Archive too large');
+  const verified=await restoreArchive(await file.text());
+  const recovery=prepareArchiveJourney(verified.content,installedPacks);
+  // Do not change any active programme, even if it appeared during file reading.
+  if(epoch!==archiveEpoch)return;
+  if(program||importedPacks.length){status('archiveOccupied');return;}
+  importedPacks=recovery.optionalPacks;registry=recovery.registry;
+  aliasManifest=null;$('alias-state').textContent='';
+  renderLocale();status('archiveRecovered',importedPacks.length);
+ }catch{if(epoch===archiveEpoch)status('archiveInvalid');}finally{archiveBusy=false;input.disabled=false;}
+}
 async function loadAliasFile(input){
  const file=input.files?.[0];input.value='';
  if(!file)return;
@@ -871,7 +911,10 @@ $('practice-next').addEventListener('click',()=>{
  const next=program.plan[index+1];
  if(next)openPractice(next.skillId,choosePillar(next.skillId));
 });
+$('journey-library-search').addEventListener('input',()=>{libraryLimit=6;renderLibraryCards();});
+$('journey-library-more').addEventListener('click',()=>{const first=libraryLimit;libraryLimit+=6;renderLibraryCards();$('library-list').querySelectorAll('button')[first]?.focus();});
 $('pack-file').addEventListener('change',e=>loadPack(e.target));
+$('knowledge-archive-file').addEventListener('change',e=>loadKnowledgeArchive(e.target));
 $('path').addEventListener('change',()=>{$('path-help').textContent=local(registry.paths.get($('path').value).summary);renderFamiliarity();});
 $('stage').addEventListener('change',renderPathways);
 $('clear').addEventListener('click',resetAll);

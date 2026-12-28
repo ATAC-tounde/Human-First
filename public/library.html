@@ -38,16 +38,32 @@
     <main id="main">
       <section class="library-hero" aria-labelledby="library-title">
         <div>
-          <p class="library-kicker" data-copy="kicker">Bibliothèque Human First</p>
+          <p class="library-kicker" data-copy="kicker">Atlas des savoirs Human First</p>
           <h1 id="library-title" data-copy="title">Des savoirs à faire vivre.</h1>
           <p class="library-intro" data-copy="intro">Explore des connaissances utiles, mets-les en pratique sur papier et partage-les avec une personne d’une autre génération.</p>
         </div>
         <details class="library-guide" open>
           <summary id="guide-title" data-copy="guideTitle">Apprendre ensemble</summary>
           <p data-copy="guide">Choisis une fiche, essaie par toi-même puis échange les rôles avec un proche. Chacun a quelque chose à transmettre. Les adultes peuvent imprimer les fiches pour animer une activité accompagnée.</p>
-          <a href="/journey#builder-title" data-copy="journey">Construire mon parcours</a>
+          <a id="library-guide-journey" href="/journey#builder-title" data-copy="journey">Construire mon parcours</a>
         </details>
       </section>
+      <details class="preservation" id="preservation">
+        <summary data-copy="preserveTitle">Sauvegarder et restaurer le patrimoine des savoirs</summary>
+        <p data-copy="preserveIntro">Conserve une copie locale du catalogue et des référentiels, indépendante du site. L’archive JSON contient les versions, les textes bilingues et une empreinte SHA-256 ; le fichier TXT reste lisible sans Human First.</p>
+        <div class="archive-actions">
+          <button type="button" class="hf-action hf-action--primary" id="archive-download" data-copy="archiveDownload">Télécharger l’archive JSON</button>
+          <button type="button" class="hf-action hf-action--secondary" id="archive-text" data-copy="archiveText">Télécharger la version texte</button>
+          <button type="button" class="hf-action hf-action--secondary" id="archive-return" hidden data-copy="archiveReturn">Revenir au catalogue actuel</button>
+        </div>
+        <div class="archive-files">
+          <label><span data-copy="restore">Restaurer une archive JSON</span><input type="file" id="archive-import" accept=".json,application/json"></label>
+          <label id="personal-label"><span data-copy="personal">Ajouter des référentiels personnels JSON</span><input type="file" id="archive-personal" accept=".json,application/json" multiple></label>
+        </div>
+        <p class="archive-note" data-copy="archiveNote">Tu peux inclure des packs exportés par Studio, à condition d’avoir le droit de les partager. Ne sélectionne pas de données de profil, d’élèves ou de documents confidentiels. Une restauration reste isolée, sans publication ; l’empreinte vérifie l’intégrité, pas l’authenticité.</p>
+        <p id="archive-status" role="status" aria-live="polite"></p>
+        <p id="archive-mode" hidden role="status"></p>
+      </details>
       <section class="library-controls" aria-labelledby="catalog-title">
         <div class="library-controls-heading">
           <h2 id="catalog-title" data-copy="catalog">Explorer les fiches</h2>
@@ -55,15 +71,18 @@
         </div>
         <div class="library-fields">
           <label><span data-copy="search">Rechercher</span><input id="sheet-search" type="search" maxlength="120" placeholder="Ex. mémoire, mesure, partage" autocomplete="off"></label>
-          <label><span data-copy="theme">Thème</span><select id="theme-filter"><option value="all">Tous les thèmes</option></select></label>
+          <label><span data-copy="theme">Domaine ou secteur</span><select id="theme-filter"><option value="all">Tous les domaines</option></select></label>
+          <label><span data-copy="stage">À qui s’adresse le support ?</span><select id="stage-filter"><option value="all">Tous les publics</option></select></label>
           <button type="button" id="clear-filters" class="hf-action hf-action--secondary" data-copy="clear" hidden>Effacer les filtres</button>
         </div>
+        <p id="stage-note" class="stage-note" hidden></p>
         <p id="sheet-count" role="status" aria-live="polite"></p>
         <noscript>Active JavaScript pour parcourir les fiches et les imprimer. Enable JavaScript to browse and print the sheets.</noscript>
       </section>
       <div id="knowledge-results"></div>
+      <button type="button" id="more-themes" class="hf-action hf-action--secondary" data-copy="moreThemes" hidden>Voir plus de domaines</button>
       <p id="knowledge-empty" hidden data-copy="empty">Aucune fiche ne correspond. Essaie un autre mot ou efface les filtres.</p>
-      <section class="other-pathways" aria-labelledby="more-title">
+      <section class="other-pathways" id="other-pathways" aria-labelledby="more-title">
         <h2 id="more-title" data-copy="moreTitle">Autres bibliothèques de parcours</h2>
         <p class="group-summary" data-copy="moreIntro">Charge directement ces référentiels dans Mon parcours.</p>
         <div id="other-pathway-list" class="other-pathway-list"></div>

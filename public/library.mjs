@@ -1,44 +1,94 @@
-import {knowledgeThemes,searchKnowledge} from './journey/heritage.mjs';
-import {starterLibraries} from './journey/libraries.mjs';
+import {searchAtlas,stageFor} from './journey/atlas.mjs';
+import {currentKnowledge,appendPersonalPacks,makeArchive,restoreArchive,readableArchive,MAX_ARCHIVE_BYTES,MAX_PACK_BYTES} from './journey/knowledge-archive.mjs';
 import {initialLanguage,syncLanguage} from './language.mjs';
 import {renderSiteHeader} from './ui/header.mjs';
 const $=id=>document.getElementById(id);
-let locale=initialLanguage();
+let locale=initialLanguage(),live=currentKnowledge(),restored=null,originalArchive=null,liveArchiveRaw=null;
+let limit=3,busy=false,status=null;
+const view=()=>restored?.content??live;
 const copy={
- fr:{skip:'Aller au contenu',kicker:'Bibliothèque Human First',title:'Des savoirs à faire vivre.',
- intro:'Explore des connaissances utiles, mets-les en pratique sur papier et partage-les avec une personne d’une autre génération.',
- guideTitle:'Apprendre ensemble',guide:'Choisis une fiche, essaie par toi-même puis échange les rôles avec un proche. Chacun a quelque chose à transmettre. Les adultes peuvent imprimer les fiches pour animer une activité accompagnée.',
- journey:'Construire mon parcours',catalog:'Explorer les fiches',largeText:'Agrandir le texte',normalText:'Taille de texte normale',
- search:'Rechercher',placeholder:'Ex. mémoire, mesure, partage',theme:'Thème',all:'Tous les thèmes',clear:'Effacer les filtres',
- empty:'Aucune fiche ne correspond. Essaie un autre mot ou efface les filtres.',aboutTitle:'À propos des fiches',
- about:'Supports pédagogiques originaux, non certifiés et sans évaluation indépendante. Les exemples sont à adapter au contexte local. Aucune réponse ou information personnelle n’est demandée. Les parcours interactifs restent réservés aux adultes de 18 ans et plus.',
+ fr:{skip:'Aller au contenu',kicker:'Atlas des savoirs Human First',title:'Des savoirs à faire vivre.',
+ intro:'Explore les domaines de la vie, des études et des métiers. Pratique sur papier et transmets ce que tu apprends.',
+ guideTitle:'Apprendre ensemble',guide:'Choisis un support en fonction de la situation, et non d’un classement des personnes. Les adultes peuvent imprimer les activités accompagnées pour les jeunes générations.',
+ journey:'Construire mon parcours',catalog:'Explorer les savoirs',largeText:'Agrandir le texte',normalText:'Taille de texte normale',
+ search:'Rechercher',placeholder:'Ex. artisanat, santé, mémoire, ingénierie',theme:'Domaine ou secteur',all:'Tous les domaines',
+ stage:'À qui s’adresse le support ?',allStages:'Tous les publics',clear:'Effacer les filtres',moreThemes:'Voir plus de domaines',
+ stageGuided:'Supports destinés aux adultes accompagnants : activités courtes, volontaires et hors écran. Aucun compte de mineur, aucune réponse collectée.',
+ stageAdult:'Repères facultatifs à adapter au projet et aux préférences de la personne, sans supposer ses capacités à partir de son âge.',
+ stagePractice:'Suggestion pour ce public',guidedTitle:'Activité accompagnée',guidedInstruction:'À proposer librement, sous la responsabilité d’un adulte. Adapter le matériel, le rythme et la durée ; arrêter si la personne ne souhaite pas poursuivre.',
+ empty:'Aucune fiche ne correspond. Essaie un autre métier, un autre domaine ou efface les filtres.',aboutTitle:'À propos des fiches',
+ about:'Atlas évolutif et non exhaustif. Supports pédagogiques originaux, non certifiés et sans évaluation indépendante. Les exemples sont à adapter au contexte local. Aucune réponse ou information personnelle n’est demandée. Les parcours interactifs restent réservés aux adultes de 18 ans et plus.',
  moreTitle:'Autres bibliothèques de parcours',moreIntro:'Charge directement ces référentiels dans Mon parcours.',
+ archiveMoreTitle:'Référentiels de l’archive',archiveMoreIntro:'Télécharge les fichiers exacts de cette copie ; ils ne sont pas chargés ou publiés automatiquement. Certaines versions peuvent nécessiter un catalogue compatible.',
  ethics:'Nos engagements',read:'Lire la fiche',idea:'Comprendre',example:'Un exemple concret',question:'Se questionner',
  solo:'Essayer seul, hors écran',recall:'Reformuler sans la fiche',together:'Partager entre générations',check:'Vérifier et adapter',
- print:'Imprimer la fiche',printSource:'Human First · Fiche pédagogique originale non certifiée · À adapter au contexte local.',add:'Charger ce parcours',count:(n,total)=>n+' fiche'+(n>1?'s':'')+' sur '+total},
- en:{skip:'Skip to content',kicker:'Human First library',title:'Knowledge to put into practice.',
- intro:'Explore practical knowledge, try it on paper and share it with someone from another generation.',
- guideTitle:'Learn together',guide:'Choose a sheet, try it yourself and then swap roles with someone close to you. Everyone has something to teach. Adults can print the sheets for guided activities.',
- journey:'Build my learning pathway',catalog:'Explore the sheets',largeText:'Enlarge text',normalText:'Standard text size',
- search:'Search',placeholder:'E.g. memory, measurement, sharing',theme:'Topic',all:'All topics',clear:'Clear filters',
- empty:'No sheets match. Try another word or clear your filters.',aboutTitle:'About these sheets',
- about:'Original educational material, not certified or independently reviewed. Adapt the examples to your local context. No answers or personal information are requested. Interactive pathways remain reserved for adults aged 18 and over.',
+ print:'Imprimer la fiche',archivedPrintSource:'Human First · Archive importée ; contenu et provenance non vérifiés.',printSource:'Human First · Fiche pédagogique originale non certifiée · À adapter au contexte local.',add:'Charger ce parcours',
+ packDownload:'Télécharger le référentiel',personalPack:'Référentiel personnel · non vérifié',basePack:'Référentiel de base archivé',
+ count:(n,m,d,kind)=>n+' '+(kind?(n===1?'activité accompagnée':'activités accompagnées'):(n===1?'fiche':'fiches'))+' '+(n===1?'affichée':'affichées')+' sur '+m+' · '+d+' '+(d===1?'domaine':'domaines'),
+ preserveTitle:'Sauvegarder et restaurer le patrimoine des savoirs',
+ preserveIntro:'Conserve une copie locale du catalogue et des référentiels, indépendante du site. L’archive JSON contient les versions, les textes bilingues et une empreinte SHA-256 ; le fichier TXT reste lisible sans Human First.',
+ archiveDownload:'Télécharger l’archive JSON',archiveText:'Télécharger la version texte',archiveReturn:'Revenir au catalogue actuel',
+ restore:'Restaurer une archive JSON',personal:'Ajouter des référentiels personnels JSON',
+ archiveNote:'Tu peux inclure des packs exportés par Studio, à condition d’avoir le droit de les partager. Ne sélectionne pas de données de profil, d’élèves ou de documents confidentiels. Une restauration reste isolée, sans publication ; l’empreinte vérifie l’intégrité, pas l’authenticité. Les packs ajoutés restent dans cet onglet : télécharge une archive avant de le fermer.',
+ working:'Vérification en cours…',downloaded:'Copie préparée pour téléchargement. Conserve-la sur plusieurs supports et teste sa restauration.',
+ added:n=>n+' référentiel(s) personnel(s) ajouté(s) à la copie locale. Télécharge l’archive pour les conserver.',
+ restored:'Archive restaurée en lecture isolée. Aucun parcours ou contenu n’a été installé.',
+ archiveMode:(date,stats,hash)=>'Copie archivée du '+date+' · '+stats.packs+' référentiels · '+stats.sheets+' fiches · SHA-256 '+hash.slice(0,12)+'… Vérifie les droits et la pertinence des contenus avant transmission, surtout aux mineurs.',
+ returned:'Catalogue actuel rétabli. Ta copie originale n’a pas été modifiée.',
+ failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
+ },
+ en:{skip:'Skip to content',kicker:'Human First knowledge atlas',title:'Knowledge to put into practice.',
+ intro:'Explore areas of life, education and work. Practise on paper and pass on what you learn.',
+ guideTitle:'Learn together',guide:'Choose a resource for the situation, not a ranking of people. Adults can print guided activities for younger generations.',
+ journey:'Build my learning pathway',catalog:'Explore knowledge',largeText:'Enlarge text',normalText:'Standard text size',
+ search:'Search',placeholder:'E.g. crafts, care, memory, engineering',theme:'Domain or sector',all:'All domains',
+ stage:'Who is the resource for?',allStages:'All audiences',clear:'Clear filters',moreThemes:'Show more domains',
+ stageGuided:'Resources for adult facilitators: short, voluntary, off-screen activities. No child account or collection of answers.',
+ stageAdult:'Optional suggestions to adapt to the person’s goals and preferences, without assuming abilities from age.',
+ stagePractice:'Suggestion for this audience',guidedTitle:'Guided activity',guidedInstruction:'Offer freely under an adult’s supervision. Adapt materials, pace and duration; stop if the person does not wish to continue.',
+ empty:'No sheets match. Try another occupation or domain, or clear your filters.',aboutTitle:'About these sheets',
+ about:'A growing, non-exhaustive atlas. Original educational material, not certified or independently reviewed. Adapt the examples to your local context. No answers or personal information are requested. Interactive pathways remain reserved for adults aged 18 and over.',
  moreTitle:'More learning libraries',moreIntro:'Load these frameworks directly into My Journey.',
+ archiveMoreTitle:'Archived frameworks',archiveMoreIntro:'Download the exact files in this copy; nothing is loaded or published automatically. Some versions may require compatible base frameworks.',
  ethics:'Our commitments',read:'Read the sheet',idea:'Understand',example:'A practical example',question:'Ask a question',
  solo:'Try it alone, away from the screen',recall:'Restate without the sheet',together:'Share across generations',check:'Check and adapt',
- print:'Print sheet',printSource:'Human First · Original, non-certified educational material · Adapt to your local context.',add:'Load this pathway',count:(n,total)=>n+' of '+total+' sheets'}
-};
+ print:'Print sheet',archivedPrintSource:'Human First · Imported archive; content and provenance not independently verified.',printSource:'Human First · Original, non-certified educational material · Adapt to your local context.',add:'Load this pathway',
+ packDownload:'Download framework',personalPack:'Personal framework · unverified',basePack:'Archived base framework',
+ count:(n,m,d,kind)=>n+' of '+m+(kind?(m===1?' guided activity':' guided activities'):(m===1?' sheet':' sheets'))+' shown · '+d+(d===1?' domain':' domains'),
+ preserveTitle:'Save and restore the knowledge heritage',
+ preserveIntro:'Keep a local copy of the catalogue and frameworks, independent of the site. The JSON archive includes versions, bilingual text and a SHA-256 digest; the TXT file remains readable without Human First.',
+ archiveDownload:'Download JSON archive',archiveText:'Download text version',archiveReturn:'Return to current catalogue',
+ restore:'Restore a JSON archive',personal:'Add personal JSON frameworks',
+ archiveNote:'Include packs exported from Studio only if you have permission to share them. Do not select profiles, student data or confidential documents. A restored copy stays isolated, without publication; the digest verifies integrity, not authenticity. Added packs stay in this tab: download an archive before closing it.',
+ working:'Checking…',downloaded:'Copy prepared for download. Keep it on multiple media and test restoration.',
+ added:n=>n+' personal framework(s) added to the local copy. Download an archive to preserve them.',
+ restored:'Archive restored in an isolated reader. No pathway or content has been installed.',
+ archiveMode:(date,stats,hash)=>'Archived copy from '+date+' · '+stats.packs+' frameworks · '+stats.sheets+' sheets · SHA-256 '+hash.slice(0,12)+'… Review rights and suitability before sharing, especially with minors.',
+ returned:'Current catalogue restored. Your original copy was not modified.',
+ failed:'Operation rejected: the file is unreadable, too large, incomplete, incompatible or has an invalid digest. No current content was replaced.'
+ }};
 const w=key=>copy[locale][key];
 const l=value=>value[locale];
 const el=(tag,cls,text)=>{
  const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;
 };
-const total=knowledgeThemes.reduce((n,group)=>n+group.sheets.length,0);
+function download(name,raw,type){
+ const url=URL.createObjectURL(new Blob([raw],{type})),a=el('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function downloadPack(pack){download(pack.id+'-'+pack.version+'.json',JSON.stringify(pack,null,2),'application/json;charset=utf-8');}
+function usePack(entry,label){
+ if(restored||entry.role!=='library'){
+  const button=el('button','hf-action hf-action--secondary',w('packDownload'));
+  button.type='button';button.setAttribute('aria-label',w('packDownload')+': '+label);
+  button.addEventListener('click',()=>downloadPack(entry.pack));return button;
+ }
+ const link=el('a','hf-action hf-action--primary',w('add'));link.href='/journey?library='+entry.pack.id+'&lang='+locale+'#builder-title';
+ link.setAttribute('aria-label',w('add')+': '+label);return link;
+}
 function printSheet(article){
- article.querySelector('details').open=true;
- article.classList.add('print-target');
- article.closest('.knowledge-group').classList.add('print-group');
- document.body.classList.add('print-single');
+ const details=article.querySelector('details');if(details)details.open=true;
+ article.classList.add('print-target');article.closest('.knowledge-group').classList.add('print-group');document.body.classList.add('print-single');
  try{window.print();}catch(error){clearPrint();throw error;}
 }
 function clearPrint(){
@@ -46,88 +96,140 @@ function clearPrint(){
  for(const node of document.querySelectorAll('.print-target,.print-group'))node.classList.remove('print-target','print-group');
 }
 window.addEventListener('afterprint',clearPrint);
+function printButton(article,label){
+ const print=el('button','hf-action hf-action--secondary',w('print'));print.type='button';
+ print.setAttribute('aria-label',w('print')+': '+label);print.addEventListener('click',()=>printSheet(article));return print;
+}
+function block(key,value,cls=''){
+ const section=el('div','sheet-section '+cls);section.append(el('h4',null,w(key)),el('p',null,value));return section;
+}
 function renderResults(){
  const open=new Set([...document.querySelectorAll('.knowledge-sheet details[open]')].map(d=>d.closest('article').id));
- const theme=$('theme-filter').value||'all',query=$('sheet-search').value;
- const matches=searchKnowledge({locale,theme,query});
- let count=0;
- const root=$('knowledge-results'),fragment=document.createDocumentFragment();
- for(const group of matches){
+ const theme=$('theme-filter').value||'all',query=$('sheet-search').value,stage=$('stage-filter').value||'all',selected=stageFor(stage);
+ const matches=searchAtlas(view().themes,{locale,theme,query,stage});
+ const shown=matches.slice(0,limit),count=groups=>groups.reduce((n,g)=>n+(g.guided?1:g.sheets.length),0);
+ const root=$('knowledge-results'),fragment=document.createDocumentFragment(),packs=new Map(view().packs.map(e=>[e.pack.id,e]));
+ for(const group of shown){
   const section=el('section','knowledge-group'),heading=el('h2',null,l(group.title));
   heading.id='theme-'+group.id;section.setAttribute('aria-labelledby',heading.id);
-  section.append(heading,el('p','group-summary',l(group.summary)));
-  const grid=el('div','sheet-grid');
-  for(const sheet of group.sheets){
-   count++;
-   const article=el('article','knowledge-sheet');article.id='sheet-'+group.id+'-'+sheet.id;
-   const title=el('h3',null,l(sheet.title));title.id=article.id+'-title';
-   article.setAttribute('aria-labelledby',title.id);
-   article.append(title,el('p','sheet-goal',l(sheet.goal)));
-   const details=el('details');details.open=open.has(article.id);
-   const summary=el('summary',null,w('read'));summary.setAttribute('aria-label',w('read')+': '+l(sheet.title));details.append(summary);
-   for(const key of ['idea','example','question','solo','recall','together','check']){
-    const block=el('div','sheet-section'+(key==='together'?' together':''));
-    block.append(el('h4',null,w(key)),el('p',null,l(sheet[key])));details.append(block);
+  section.append(heading,el('p','group-summary',l(group.summary)),el('p','occupation-label',l(group.occupations)));
+  if(group.guided){
+   const article=el('article','knowledge-sheet guided-sheet');article.id='guided-'+group.id;
+   const title=el('h3',null,l(view().stages.find(x=>x.id===stage).label));article.append(title,block('guidedTitle',l(group.activities[stage])),el('p','sheet-goal',w('guidedInstruction')));
+   article.append(el('div','sheet-actions'),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
+   article.querySelector('.sheet-actions').append(printButton(article,l(group.title)));section.append(article);
+  }else{
+   if(selected)section.append(block('stagePractice',l(group.activities[stage]),'stage-practice'));
+   const grid=el('div','sheet-grid');
+   for(const sheet of group.sheets){
+    const article=el('article','knowledge-sheet');article.id='sheet-'+group.id+'-'+sheet.id;
+    const title=el('h3',null,l(sheet.title));title.id=article.id+'-title';
+    article.setAttribute('aria-labelledby',title.id);article.append(title,el('p','sheet-goal',l(sheet.goal)));
+    const details=el('details');details.open=open.has(article.id);
+    const summary=el('summary',null,w('read'));summary.setAttribute('aria-label',w('read')+': '+l(sheet.title));details.append(summary);
+    for(const key of ['idea','example','question','solo','recall','together','check'])details.append(block(key,l(sheet[key]),key==='together'?'together':''));
+    const actions=el('div','sheet-actions');actions.append(printButton(article,l(sheet.title)),usePack(packs.get(group.id),l(group.title)));
+    details.append(actions,el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));article.append(details);grid.append(article);
    }
-   const actions=el('div','sheet-actions');
-   const print=el('button','hf-action hf-action--secondary',w('print'));print.type='button';
-   print.setAttribute('aria-label',w('print')+': '+l(sheet.title));print.addEventListener('click',()=>printSheet(article));
-   const link=el('a','hf-action hf-action--primary',w('add'));link.href='/journey?library='+group.id+'&lang='+locale+'#builder-title';
-   link.setAttribute('aria-label',w('add')+': '+l(group.title));
-   actions.append(print,link);details.append(actions,el('p','sheet-print-source',w('printSource')));article.append(details);grid.append(article);
+   section.append(grid);
   }
-  section.append(grid);fragment.append(section);
+  fragment.append(section);
  }
  root.replaceChildren(fragment);
- $('sheet-count').textContent=w('count')(count,total);
- $('knowledge-empty').hidden=count>0;
- $('clear-filters').hidden=theme==='all'&&!query.trim();
+ $('sheet-count').textContent=w('count')(count(shown),count(matches),matches.length,selected?.guided);
+ $('knowledge-empty').hidden=matches.length>0;
+ $('clear-filters').hidden=theme==='all'&&!query.trim()&&stage==='all';
+ $('more-themes').hidden=shown.length>=matches.length;
+ $('stage-note').hidden=!selected;$('stage-note').textContent=selected?w(selected.guided?'stageGuided':'stageAdult'):'';
+ $('other-pathways').hidden=Boolean(selected?.guided);
+ $('library-guide-journey').hidden=Boolean(selected?.guided||restored);
+ renderOtherPathways();
 }
 function renderOtherPathways(){
- const root=$('other-pathway-list');
- const publicIds=new Set(knowledgeThemes.map(theme=>theme.id));
+ const root=$('other-pathway-list'),publicIds=new Set(view().themes.map(g=>g.id));
+ $('more-title').textContent=w(restored?'archiveMoreTitle':'moreTitle');$('other-pathways').querySelector('.group-summary').textContent=w(restored?'archiveMoreIntro':'moreIntro');
  root.replaceChildren();
- for(const library of starterLibraries.filter(item=>!publicIds.has(item.id))){
-  const item=el('article','other-pathway');
-  const title=el('h3',null,l(library.pack.title));
-  const link=el('a','hf-action hf-action--secondary',w('add'));
-  link.href='/journey?library='+library.id+'&lang='+locale+'#builder-title';
-  link.setAttribute('aria-label',w('add')+': '+l(library.pack.title));
-  item.append(title,el('p',null,l(library.summary)),link);root.append(item);
+ for(const entry of view().packs.filter(e=>!publicIds.has(e.pack.id)&&(e.role!=='base'||restored))){
+  const item=el('article','other-pathway'),title=el('h3',null,l(entry.pack.title));
+  item.append(title);
+  if(entry.role!=='library')item.append(el('p','occupation-label',w(entry.role==='base'?'basePack':'personalPack')));
+  item.append(el('p',null,entry.pack.pathways[0]?.summary?l(entry.pack.pathways[0].summary):entry.pack.id+'@'+entry.pack.version),usePack(entry,l(entry.pack.title)));root.append(item);
  }
 }
+function renderStatus(){
+ $('archive-status').textContent=status?(typeof w(status.key)==='function'?w(status.key)(status.arg):w(status.key)):'';
+ $('archive-mode').hidden=!restored;
+ $('archive-return').hidden=!restored;$('personal-label').hidden=Boolean(restored);
+ if(restored)$('archive-mode').textContent=w('archiveMode')(new Date(restored.createdAt).toLocaleDateString(locale==='fr'?'fr-FR':'en-GB'),restored.stats,restored.sha256);
+}
+function setStatus(key,arg){status={key,arg};renderStatus();}
 function renderLocale(){
- document.documentElement.lang=locale;
- document.title=(locale==='en'?'Library':'Bibliothèque')+' | HUMAN FIRST';
- const selected=$('theme-filter').value||'all';
- const all=el('option',null,w('all'));all.value='all';$('theme-filter').replaceChildren(all);
- for(const group of knowledgeThemes){
-  const option=el('option',null,l(group.title));option.value=group.id;$('theme-filter').append(option);
- }
- $('theme-filter').value=selected;
+ document.documentElement.lang=locale;document.title=(locale==='en'?'Knowledge atlas':'Atlas des savoirs')+' | HUMAN FIRST';
+ const theme=$('theme-filter').value||'all',stage=$('stage-filter').value||'all';
+ const replace=(select,key,rows)=>{
+  const all=el('option',null,w(key));all.value='all';select.replaceChildren(all);
+  for(const [id,title] of rows){const option=el('option',null,title);option.value=id;select.append(option);}
+ };
+ replace($('theme-filter'),'all',view().themes.map(g=>[g.id,l(g.title)]));
+ replace($('stage-filter'),'allStages',view().stages.map(g=>[g.id,l(g.label)]));
+ $('theme-filter').value=[...$('theme-filter').options].some(o=>o.value===theme)?theme:'all';$('stage-filter').value=stage;
  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=w(node.dataset.copy);
  $('sheet-search').placeholder=w('placeholder');
- updateTextButton();
- renderResults();
- renderOtherPathways();
- syncLanguage(locale);
- renderSiteHeader(locale);
+ updateTextButton();renderResults();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
 }
 function updateTextButton(){
  const large=document.body.classList.contains('large-reading');
- $('large-text').setAttribute('aria-pressed',String(large));
- $('large-text').textContent=w(large?'normalText':'largeText');
+ $('large-text').setAttribute('aria-pressed',String(large));$('large-text').textContent=w(large?'normalText':'largeText');
 }
-$('sheet-search').addEventListener('input',renderResults);
-$('theme-filter').addEventListener('change',renderResults);
-$('clear-filters').addEventListener('click',()=>{
- $('sheet-search').value='';$('theme-filter').value='all';renderResults();$('sheet-search').focus();
+function resetFilters(){limit=3;$('sheet-search').value='';$('theme-filter').value='all';$('stage-filter').value='all';}
+function filterChanged(){limit=3;renderResults();}
+$('sheet-search').addEventListener('input',filterChanged);
+$('theme-filter').addEventListener('change',filterChanged);
+$('stage-filter').addEventListener('change',filterChanged);
+$('clear-filters').addEventListener('click',()=>{resetFilters();renderResults();$('sheet-search').focus();});
+$('more-themes').addEventListener('click',()=>{
+ const firstNew=limit;limit+=3;renderResults();
+ const heading=$('knowledge-results').querySelectorAll('h2')[firstNew];if(heading){heading.tabIndex=-1;heading.focus();}
 });
 $('large-text').addEventListener('click',()=>{document.body.classList.toggle('large-reading');updateTextButton();});
 $('language-switch').addEventListener('click',()=>{
- locale=locale==='en'?'fr':'en';const url=new URL(location.href);url.searchParams.set('lang',locale);history.replaceState(null,'',url);
- renderLocale();
+ locale=locale==='en'?'fr':'en';const url=new URL(location.href);url.searchParams.set('lang',locale);history.replaceState(null,'',url);renderLocale();
 });
-// Keep the initial mobile entry compact; the guidance remains a native disclosure.
+async function archiveAction(operation){
+ if(busy)return;busy=true;
+ const controls=['archive-download','archive-text','archive-import','archive-personal','archive-return'].map($);
+ controls.forEach(node=>node.disabled=true);setStatus('working');
+ try{await operation();}catch{setStatus('failed');}finally{busy=false;controls.forEach(node=>node.disabled=false);}
+}
+async function archiveRaw(){
+ if(originalArchive)return originalArchive;
+ if(!liveArchiveRaw)liveArchiveRaw=await makeArchive(live);
+ return liveArchiveRaw;
+}
+$('archive-download').addEventListener('click',()=>archiveAction(async()=>{
+ const raw=await archiveRaw();
+ download('human-first-knowledge-archive-v1.json',raw,'application/json;charset=utf-8');setStatus('downloaded');
+}));
+$('archive-text').addEventListener('click',()=>archiveAction(async()=>{
+ const manifest=JSON.parse(await archiveRaw());
+ download('human-first-knowledge-archive-v1.txt',readableArchive(view(),manifest),'text/plain;charset=utf-8');setStatus('downloaded');
+}));
+$('archive-import').addEventListener('change',event=>{
+ const file=event.target.files[0];event.target.value='';if(!file)return;
+ void archiveAction(async()=>{
+  if(file.size>MAX_ARCHIVE_BYTES)throw new TypeError('Oversized archive');
+  const raw=await file.text(),candidate=await restoreArchive(raw);
+  restored=candidate;originalArchive=raw;resetFilters();renderLocale();setStatus('restored');
+ });
+});
+$('archive-personal').addEventListener('change',event=>{
+ const files=[...event.target.files];event.target.value='';if(!files.length||restored)return;
+ void archiveAction(async()=>{
+  if(files.length>10||files.some(f=>f.size>MAX_PACK_BYTES))throw new TypeError('Oversized pack');
+  live=appendPersonalPacks(live,await Promise.all(files.map(f=>f.text())));liveArchiveRaw=null;
+  renderLocale();setStatus('added',files.length);
+ });
+});
+$('archive-return').addEventListener('click',()=>{restored=null;originalArchive=null;resetFilters();renderLocale();setStatus('returned');});
 if(matchMedia('(max-width:900px)').matches)document.querySelector('.library-guide').open=false;
 renderLocale();

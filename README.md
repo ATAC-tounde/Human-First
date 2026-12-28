@@ -4,6 +4,14 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Atlas et sauvegarde des savoirs · V1.7 alpha
+
+Depuis `/library`, explorer 12 domaines, 36 fiches FR/EN et six étapes de la vie, rechercher un secteur ou un métier et imprimer des activités accompagnées pour les moins de 18 ans. Les parcours restent adultes et sans profil de mineur.
+
+Dans « Sauvegarder et restaurer le patrimoine des savoirs », télécharger le JSON versionné avec SHA-256 ou le TXT lisible indépendamment de Human First. Ajouter des packs personnels exportés de Studio, puis télécharger une copie. Restaurer le fichier dans la Bibliothèque sans remplacer les contenus en ligne, ou dans une séance vide de Mon parcours si les référentiels de base correspondent exactement. Le portfolio et le coffre chiffré restent séparés. Rien n'est publié ni envoyé au serveur par ces actions.
+
+Voir [les critères de préparation](docs/READINESS_HUMAN_FIRST.md) pour le périmètre, la sauvegarde et les chantiers restant ouverts.
+
 ## Bibliothèque de savoirs et transmission · V1.6 alpha
 
 - Ouvrir `/library` depuis la navigation commune. Douze fiches de lecture originales FR/EN sont réparties entre mémoire et transmission, sciences du quotidien, coopération et avenir, savoirs durables et numériques.
