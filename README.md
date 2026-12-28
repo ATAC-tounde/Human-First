@@ -4,6 +4,14 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Métiers, formation et patrimoine hors ligne · V1.8 alpha
+
+Dans [Métiers et formations](/library#metiers), 36 métiers originaux sont présentés au sein des 12 domaines : trois situations pédagogiques par domaine, avec une modalité de découverte, une de pratique et une de transmission pour chaque métier. Les 36 nouveaux parcours et compétences sont bilingues, chargeables en un clic et éditables dans Studio. Le choix du métier et de la modalité suggère un parcours, jamais un diplôme ni un diagnostic ; l'âge adulte doit toujours être confirmé. Les jeunes disposent de supports accompagnés exclusivement hors écran.
+
+La bibliothèque compte 18 packs facultatifs et 4 packs de base (99 compétences, 58 parcours au total). Elle conserve les 36 fiches de lecture et les 72 adaptations par étape de vie. Le schéma de sauvegarde existant ne change pas : une archive antérieure reste lisible et ne reçoit pas automatiquement de nouveaux contenus.
+
+Le téléchargement HTML offre un sommaire bilingue et tous les domaines, fiches, adaptations, compétences, parcours, provenances et tâches formatives archivées, sans JavaScript ni ressource réseau. Le JSON reste nécessaire pour une restauration vérifiée ; HTML et TXT sont des formats de lecture complémentaires.
+
 ## Atlas et sauvegarde des savoirs · V1.7 alpha
 
 Depuis `/library`, explorer 12 domaines, 36 fiches FR/EN et six étapes de la vie, rechercher un secteur ou un métier et imprimer des activités accompagnées pour les moins de 18 ans. Les parcours restent adultes et sans profil de mineur.

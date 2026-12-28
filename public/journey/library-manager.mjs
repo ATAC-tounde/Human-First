@@ -1,5 +1,6 @@
 import {createRegistry} from './engine.mjs';
 import {starterLibraries} from './libraries.mjs';
+import {PROFESSIONAL_PACK_ID,professionalLevels} from './professions.mjs';
 
 export function packReference(pack){
  return pack.id+'@'+pack.version;
@@ -41,6 +42,17 @@ export function requestedStarterLibrary(search=''){
  return starterLibraries.find(library=>library.id===id)??null;
 }
 
+/** A deep link selects only validated, bundled paths, never a learner profile. */
+export function requestedStarterPath(search='',library=requestedStarterLibrary(search)){
+ const id=new URLSearchParams(search).get('path');
+ return library?.pack.pathways.find(path=>path.id===id)??library?.pack.pathways[0]??null;
+}
+export function requestedStarterContext(search='',library=requestedStarterLibrary(search)){
+ const params=new URLSearchParams(search),context=params.get('context');
+ return library?.id===PROFESSIONAL_PACK_ID&&library.pack.pathways.some(path=>path.id===params.get('path'))&&
+  professionalLevels.some(level=>level.id===context)?context:null;
+}
+
 /** One shared search contract for Journey and Studio. No query is saved or sent. */
 export function filterLibraries(query,locale='fr'){
  const language=locale==='en'?'en':'fr';
@@ -48,7 +60,8 @@ export function filterLibraries(query,locale='fr'){
  const terms=norm(query).trim().split(/\s+/).filter(Boolean);
  return starterLibraries.filter(lib=>{
   const text=norm([lib.id,lib.pack.title[language],lib.summary[language],
-   ...lib.pack.competencies.flatMap(s=>[s.title[language],s.outcome[language],...s.tags])].join(' '));
+   ...lib.pack.competencies.flatMap(s=>[s.title[language],s.outcome[language],...s.tags]),
+   ...lib.pack.pathways.flatMap(p=>[p.title[language],p.summary[language]])].join(' '));
   return terms.every(q=>text.includes(q));
  });
 }

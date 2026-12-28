@@ -1,6 +1,6 @@
 import {installedPacks} from './packs.mjs';
 import {starterLibraries,libraryActions} from './libraries.mjs';
-import {addStarterLibrary,bundledReferences,isBundledCopy,requestedStarterLibrary,filterLibraries,libraryBrowserCopy} from './library-manager.mjs';
+import {addStarterLibrary,bundledReferences,isBundledCopy,requestedStarterLibrary,requestedStarterPath,requestedStarterContext,filterLibraries,libraryBrowserCopy} from './library-manager.mjs';
 import {everydayPack} from './everyday.mjs';
 import {restoreArchive,prepareArchiveJourney,MAX_ARCHIVE_BYTES} from './knowledge-archive.mjs';
 import {initialLanguage,syncLanguage} from '../language.mjs';
@@ -242,7 +242,7 @@ function renderLibraryCards(){
  const notice=$('library-import-status');
  const loadedFromLink=preselectedLibrary&&importedPacks.some(pack=>isBundledCopy(pack,preselectedLibrary.pack));
  notice.hidden=!loadedFromLink;
- notice.textContent=loadedFromLink?(locale==='en'?'Library loaded: ':'Bibliothèque chargée : ')+local(preselectedLibrary.pack.title)+(locale==='en'?'. Confirm your age and choose Create my pathway to start.':'. Confirme ton âge et choisis Créer mon parcours pour commencer.'):'';
+ notice.textContent=loadedFromLink?(locale==='en'?'Library loaded: ':'Bibliothèque chargée : ')+local(requestedStarterPath(location.search,preselectedLibrary)?.title??preselectedLibrary.pack.title)+(locale==='en'?'. Confirm your age and choose Create my pathway to start.':'. Confirme ton âge et choisis Créer mon parcours pour commencer.'):'';
  const action=libraryActions[locale],browser=libraryBrowserCopy[locale];
  const search=$('journey-library-search'),more=$('journey-library-more');
  $('journey-library-search-label').textContent=browser.search;search.placeholder=browser.placeholder;
@@ -664,7 +664,7 @@ function resetAll(){
  closeFormative();closePractice();aliasManifest=null;$('alias-state').textContent='';
  registry=createRegistry(installedPacks);importedPacks.length=0;archiveEpoch++;archiveRestoreStatus=null;renderArchiveRestoreStatus();
  if(preselectedLibrary){
-  preselectedLibrary=null;const url=new URL(location.href);url.searchParams.delete('library');history.replaceState(null,'',url);
+  preselectedLibrary=null;const url=new URL(location.href);for(const key of ['library','path','context'])url.searchParams.delete(key);history.replaceState(null,'',url);
  }
  program=null;events=[];formative=[];familiarity={};
  $('program-search').value='';$('program-filter').value='all';
@@ -956,6 +956,8 @@ $('language-switch').addEventListener('click',()=>{
 });
 if(preselectedLibrary){
  const added=addStarterLibrary(installedPacks,importedPacks,preselectedLibrary.id);
- activatePack(added.optionalPacks.at(-1),added.registry,added.library.pack.pathways[0].id,{generatePath:false});
+ const context=requestedStarterContext(location.search,preselectedLibrary);
+ if(context)$('stage').value=context;
+ activatePack(added.optionalPacks.at(-1),added.registry,requestedStarterPath(location.search,preselectedLibrary).id,{generatePath:false});
 }else renderLocale();
 void remoteUi.initialize();
