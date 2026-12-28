@@ -1,3 +1,4 @@
+import {editorialRecords,searchEditorial,makeEditorialReport,recordKinds,reportCategories} from './journey/editorial.mjs';
 import {verifyKnowledgeCopies} from './journey/archive-verifier.mjs';
 import {EDUCATION_PACK_ID,educationResources} from './journey/education.mjs';
 import {PROFESSIONAL_PACK_ID,professionalProfiles,professionalLevels,searchProfessions} from './journey/professions.mjs';
@@ -8,10 +9,32 @@ import {initialLanguage,syncLanguage} from './language.mjs';
 import {renderSiteHeader} from './ui/header.mjs';
 const $=id=>document.getElementById(id);
 let locale=initialLanguage(),live=currentKnowledge(),restored=null,originalArchive=null,liveArchiveRaw=null;
-let limit=3,careerLimit=6,educationLimit=6,activeView=location.hash==='#metiers'?'metiers':location.hash==='#education'?'education':'domains',busy=false,status=null,verification=null;
+let limit=3,careerLimit=6,educationLimit=6,editorialLimit=6,activeView=['#metiers','#education','#qualite'].includes(location.hash)?location.hash.slice(1):'domains',busy=false,status=null,verification=null,reportTarget=null,reportStatus=null;
 const view=()=>restored?.content??live;
 const copy={
- fr:{verifyTitle:'Vérifier des copies de sauvegarde',verifyIntro:'Sélectionne jusqu’à trois fichiers JSON. Vérifie leur intégrité, compare leur contenu et teste la compatibilité avec Mon parcours, sans installer les données. Aucun fichier n’est envoyé.',
+ fr:{editorialTab:'Qualité des contenus',editorialTitle:'Provenance et qualité des connaissances',
+ editorialIntro:'Retrouve la version d’un support, sa provenance déclarée et ses limites. Prépare un signalement sans transmettre de données personnelles.',
+ editorialKind:'Type de contenu',editorialAll:'Tous les contenus',editorialPack:'Référentiel',editorialCompetency:'Compétence',editorialPathway:'Parcours',editorialAdaptation:'Adaptation par âge',editorialPillar:'THINK, FOCUS, LEARN, DECIDE',editorialSheet:'Fiche de savoir',editorialEducation:'Fiche éducative',editorialProfession:'Métier',
+ editorialPlaceholder:'Titre, identifiant ou version',editorialGuidance:'Une provenance déclarée ou une empreinte d’intégrité ne prouve ni l’exactitude des contenus, ni leur certification.',
+ editorialCount:(n,m)=>n+' '+(n===1?'contenu affiché':'contenus affichés')+' sur '+m,editorialMore:'Voir plus de contenus',
+ editorialOriginal:'Développement original Human First · démonstration non certifiée',editorialArchived:'Copie archivée · provenance non authentifiée',
+ editorialPersonal:'Référentiel personnel · origine non vérifiée',editorialDeclared:'Revue éditoriale déclarée localement, non authentifiée',
+ editorialRights:'Droits : aucune licence ouverte déclarée ici ; vérifier les autorisations avant redistribution.',
+ editorialProvenance:'Provenance déclarée',editorialLicense:'Licence déclarée',editorialSource:'Source déclarée',editorialSourceNote:'Note de provenance',editorialTerritory:'Territoire déclaré',
+ editorialReview:'Relecteur déclaré',editorialDate:'Date déclarée',editorialJournal:'Journal des corrections et évolutions',
+ editorialNoJournal:'Cette archive ne contenait pas de journal éditorial. Aucun historique actuel n’a été ajouté à sa place.',
+ editorialJournalNotice:'Historique des évolutions déclarées, sans validation indépendante.',editorialReason:'Motif',publication:'Publication',clarification:'Clarification',correction:'Correction',withdrawal:'Retrait',
+ editorialLink:'Provenance et signalement',reportTitle:'Préparer un signalement',reportClose:'Fermer',reportCategory:'Type de signalement',
+ reportDescription:'Décris le problème et, si possible, la correction proposée (8 à 1 000 caractères).',
+ reportPrivacy:'Ne saisis aucun nom, donnée d’élève, dossier confidentiel ou information de santé. Les mineurs passent par un adulte accompagnant. Le brouillon reste local.',
+ reportDownload:'Télécharger le signalement JSON',reportIssue:'Ouvrir le formulaire public GitHub',
+ reportIssueNote:'GitHub est un espace public, avec connexion éventuellement requise. Relis et enlève toute information privée avant de publier toi-même le signalement.',
+ reportSaved:'Brouillon téléchargé. Aucun signalement n’a été envoyé.',
+ reportInvalid:'Sélectionne un contenu et écris une description de 8 à 1 000 caractères.',
+ reportChange:'Le brouillon actuel n’est pas destiné au nouveau contenu. Changer de cible et effacer la description ?',
+ reportArchiveChange:'Le brouillon actuel sera effacé lors du changement de catalogue. Continuer ?',
+ accuracy:'Exactitude du contenu',translation:'Traduction',accessibility:'Accessibilité ou compréhension',provenance:'Provenance ou droits',safety:'Sécurité ou pertinence du public',other:'Autre',
+ verifyTitle:'Vérifier des copies de sauvegarde',verifyIntro:'Sélectionne jusqu’à trois fichiers JSON. Vérifie leur intégrité, compare leur contenu et teste la compatibilité avec Mon parcours, sans installer les données. Aucun fichier n’est envoyé.',
  verifySelect:'Choisir les copies JSON',verifyClear:'Effacer la vérification',verifyDone:'Vérification terminée. Aucun contenu n’a été installé.',
  verifyInvalid:'Copie illisible, trop volumineuse, incompatible avec le format de lecture ou intégrité incorrecte.',
  verifyValid:'Intégrité vérifiée',verifyCompatible:'Référentiels compatibles avec le moteur actuel',verifyReadable:'Lecture possible ; reprise dans Mon parcours non compatible avec cette version',
@@ -65,7 +88,29 @@ const copy={
  returned:'Catalogue actuel rétabli. Ta copie originale n’a pas été modifiée.',
  failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
  },
- en:{verifyTitle:'Verify backup copies',verifyIntro:'Select up to three JSON files. Check their integrity, compare content and test compatibility with My Journey without installing any data. No files are sent.',
+ en:{editorialTab:'Content quality',editorialTitle:'Knowledge provenance and quality',
+ editorialIntro:'Find a resource version, its declared provenance and limitations. Prepare a report without sharing personal data.',
+ editorialKind:'Content type',editorialAll:'All content',editorialPack:'Framework',editorialCompetency:'Skill',editorialPathway:'Pathway',editorialAdaptation:'Life-stage adaptation',editorialPillar:'THINK, FOCUS, LEARN, DECIDE',editorialSheet:'Knowledge sheet',editorialEducation:'Educational sheet',editorialProfession:'Profession',
+ editorialPlaceholder:'Title, identifier or version',editorialGuidance:'Declared provenance or an integrity fingerprint proves neither accuracy nor certification.',
+ editorialCount:(n,m)=>n+' of '+m+(m===1?' item shown':' items shown'),editorialMore:'Show more items',
+ editorialOriginal:'Original Human First development · non-certified demonstration',editorialArchived:'Archived copy · unauthenticated provenance',
+ editorialPersonal:'Personal framework · unverified origin',editorialDeclared:'Locally declared editorial review, unauthenticated',
+ editorialRights:'Rights: no open licence declared here; verify permissions before redistribution.',
+ editorialProvenance:'Declared provenance',editorialLicense:'Declared licence',editorialSource:'Declared source',editorialSourceNote:'Source note',editorialTerritory:'Declared territory',
+ editorialReview:'Declared reviewer',editorialDate:'Declared date',editorialJournal:'Journal of corrections and changes',
+ editorialNoJournal:'This archive did not include an editorial journal. No current history has been substituted.',
+ editorialJournalNotice:'Declared change history, not independently validated.',editorialReason:'Reason',publication:'Publication',clarification:'Clarification',correction:'Correction',withdrawal:'Withdrawal',
+ editorialLink:'Provenance and reporting',reportTitle:'Prepare a report',reportClose:'Close',reportCategory:'Report category',
+ reportDescription:'Describe the problem and, if possible, a suggested correction (8–1,000 characters).',
+ reportPrivacy:'Do not enter names, student data, confidential documents or health information. Children and teenagers should ask a facilitating adult. The draft stays local.',
+ reportDownload:'Download JSON report',reportIssue:'Open the public GitHub form',
+ reportIssueNote:'GitHub is public and may require sign-in. Review and remove all private information before publishing the report yourself.',
+ reportSaved:'Draft downloaded. No report has been sent.',
+ reportInvalid:'Select an item and enter an 8–1,000 character description.',
+ reportChange:'Your current draft does not refer to the new item. Change target and clear the description?',
+ reportArchiveChange:'Changing the catalogue clears the current report draft. Continue?',
+ accuracy:'Content accuracy',translation:'Translation',accessibility:'Accessibility or comprehension',provenance:'Provenance or rights',safety:'Safety or audience suitability',other:'Other',
+ verifyTitle:'Verify backup copies',verifyIntro:'Select up to three JSON files. Check their integrity, compare content and test compatibility with My Journey without installing any data. No files are sent.',
  verifySelect:'Choose JSON copies',verifyClear:'Clear verification',verifyDone:'Verification complete. No content has been installed.',
  verifyInvalid:'Unreadable, oversized or incompatible format, or failed integrity check.',
  verifyValid:'Integrity verified',verifyCompatible:'Frameworks compatible with the current engine',verifyReadable:'Readable; recovery in My Journey is not compatible with this version',
@@ -169,9 +214,9 @@ function renderResults(){
    const article=el('article','knowledge-sheet guided-sheet');article.id='guided-'+group.id;
    const title=el('h3',null,l(view().stages.find(x=>x.id===stage).label));article.append(title,block('guidedTitle',l(group.activities[stage])),el('p','sheet-goal',w('guidedInstruction')));
    article.append(el('div','sheet-actions'),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
-   article.querySelector('.sheet-actions').append(printButton(article,l(group.title)));section.append(article);
+   article.querySelector('.sheet-actions').append(printButton(article,l(group.title)));article.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(article);
   }else{
-   if(selected)section.append(block('stagePractice',l(group.activities[stage]),'stage-practice'));
+   if(selected){const activity=block('stagePractice',l(group.activities[stage]),'stage-practice');activity.append(editorialLink('adaptation',group.id+'.'+stage,packs.get(group.id).pack.version));section.append(activity);}
    const grid=el('div','sheet-grid');
    for(const sheet of group.sheets){
     const article=el('article','knowledge-sheet');article.id='sheet-'+group.id+'-'+sheet.id;
@@ -181,7 +226,7 @@ function renderResults(){
     const summary=el('summary',null,w('read'));summary.setAttribute('aria-label',w('read')+': '+l(sheet.title));details.append(summary);
     for(const key of ['idea','example','question','solo','recall','together','check'])details.append(block(key,l(sheet[key]),key==='together'?'together':''));
     const actions=el('div','sheet-actions');actions.append(printButton(article,l(sheet.title)),usePack(packs.get(group.id),l(group.title)));
-    details.append(actions,el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));article.append(details);grid.append(article);
+    details.append(actions,editorialLink('sheet',group.id+'.'+sheet.id,packs.get(group.id).pack.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));article.append(details);grid.append(article);
    }
    section.append(grid);
   }
@@ -211,13 +256,13 @@ function renderOtherPathways(){
 function careerGuided(){return Boolean(stageFor($('stage-filter').value)?.guided);}
 function setView(request,{updateUrl=false}={}){
  const careerAvailable=professionalProfiles(view()).length>0,educationAvailable=Boolean(view().education);
- activeView=request==='metiers'&&careerAvailable?'metiers':request==='education'&&educationAvailable?'education':'domains';
+ activeView=request==='metiers'&&careerAvailable?'metiers':request==='education'&&educationAvailable?'education':request==='qualite'?'qualite':'domains';
  $('career-tab').hidden=!careerAvailable;$('education-tab').hidden=!educationAvailable;
- for(const [key,tab,section] of [['domains','domain-tab','domain-view'],['metiers','career-tab','metiers'],['education','education-tab','education']]){
+ for(const [key,tab,section] of [['domains','domain-tab','domain-view'],['metiers','career-tab','metiers'],['education','education-tab','education'],['qualite','editorial-tab','qualite']]){
   $(tab).setAttribute('aria-pressed',String(activeView===key));$(section).hidden=activeView!==key;
  }
- if(updateUrl||(['#metiers','#education'].includes(location.hash)&&activeView==='domains')){
-  const url=new URL(location.href);if(activeView!=='domains')url.hash=activeView;else if(['#metiers','#education'].includes(url.hash))url.hash='';
+ if(updateUrl||(['#metiers','#education','#qualite'].includes(location.hash)&&activeView==='domains')){
+  const url=new URL(location.href);if(activeView!=='domains')url.hash=activeView;else if(['#metiers','#education','#qualite'].includes(url.hash))url.hash='';
   history.replaceState(null,'',url);
  }
 }
@@ -250,7 +295,7 @@ function renderCareers(){
   }else article.append(el('p','sheet-goal',w('guidedInstruction')));
   const actions=el('div','sheet-actions');actions.append(printButton(article,l(profile.title)));
   if(!guided)actions.append(careerAction(profile,level));
-  article.append(actions,el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
+  article.append(actions,editorialLink('profession',profile.id,profile.entry.pack.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
   fragment.append(article);
  }
  root.replaceChildren(fragment);
@@ -263,7 +308,7 @@ function resetCareers(){careerLimit=6;$('career-search').value='';$('career-doma
 function careerChanged(){careerLimit=6;renderCareers();}
 $('domain-tab').addEventListener('click',()=>{setView('domains',{updateUrl:true});renderResults();});
 $('career-tab').addEventListener('click',()=>{setView('metiers',{updateUrl:true});renderResults();renderCareers();});
-window.addEventListener('hashchange',()=>{setView(location.hash.slice(1));renderResults();renderCareers();renderEducation();});
+window.addEventListener('hashchange',()=>{setView(location.hash.slice(1));renderResults();renderCareers();renderEducation();renderEditorial();});
 $('career-search').addEventListener('input',careerChanged);
 $('career-domain').addEventListener('change',careerChanged);
 $('career-level').addEventListener('change',careerChanged);
@@ -307,7 +352,7 @@ function renderEducation(){
   article.append(details);
   const actions=el('div','sheet-actions');actions.append(printButton(article,l(card.title)));
   if(card.pathId&&!guidedOnly){const action=educationAction(card);if(action)actions.append(action);}
-  article.append(actions,el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
+  article.append(actions,editorialLink('education',card.id,view().education.version),el('p','sheet-print-source',w(restored?'archivedPrintSource':'printSource')));
   fragment.append(article);
  }
  root.replaceChildren(fragment);
@@ -336,6 +381,93 @@ $('education-print').addEventListener('click',()=>{
  for(const details of $('education-results').querySelectorAll('details'))details.open=true;
  document.body.classList.add('print-education');
  try{window.print();}catch(error){clearPrint();throw error;}
+});
+const kindCopy={pack:'editorialPack',competency:'editorialCompetency',pathway:'editorialPathway',adaptation:'editorialAdaptation',pillar:'editorialPillar',sheet:'editorialSheet',education:'editorialEducation',profession:'editorialProfession'};
+function editorialLink(kind,id,version){
+ const button=el('button','editorial-link',w('editorialLink'));button.type='button';
+ button.addEventListener('click',()=>{
+  setView('qualite',{updateUrl:true});$('editorial-kind').value=kind;$('editorial-search').value=id+' '+version;editorialLimit=6;
+  renderEditorial();$('editorial-title').focus();
+ });
+ return button;
+}
+function setEditorialOptions(){
+ const kind=$('editorial-kind').value||'all',category=$('report-category').value||'accuracy';
+ const option=(value,label)=>{const node=el('option',null,label);node.value=value;return node;};
+ $('editorial-kind').replaceChildren(option('all',w('editorialAll')),...recordKinds.map(kind=>option(kind,w(kindCopy[kind]))));
+ $('editorial-kind').value=kind;
+ $('report-category').replaceChildren(...reportCategories.map(category=>option(category,w(category))));
+ $('report-category').value=category;$('editorial-search').placeholder=w('editorialPlaceholder');
+}
+function renderEditorial(){
+ const kind=$('editorial-kind').value||'all',query=$('editorial-search').value,records=searchEditorial(view(),{locale,kind,query}),shown=records.slice(0,editorialLimit);
+ const open=new Set([...$('editorial-results').querySelectorAll('details[open]')].map(d=>d.closest('article').id));
+ const root=$('editorial-results'),fragment=document.createDocumentFragment();
+ for(const record of shown){
+  const article=el('article','knowledge-sheet editorial-card');article.id='editorial-'+record.key;
+  const title=el('h3',null,l(record.title));title.id=article.id+'-title';article.setAttribute('aria-labelledby',title.id);
+  article.append(el('p','occupation-label',w(kindCopy[record.kind])),title,el('p','sheet-goal',l(record.summary)),el('p','editorial-id',record.id+' @ '+record.version));
+  const status=restored?'editorialArchived':record.provenance?'editorialDeclared':record.role==='personal'?'editorialPersonal':'editorialOriginal';
+  article.append(el('p','editorial-state',w(status)));
+  if(record.provenance){
+   const details=el('details');details.open=open.has(article.id);details.append(el('summary',null,w('editorialProvenance')));
+   for(const [key,field] of [['editorialLicense','license'],['editorialSource','sourceUrl'],['editorialSourceNote','sourceNote'],['editorialTerritory','territory'],['editorialReview','approvedBy'],['editorialDate','approvedAt']]){
+    if(typeof record.provenance[field]==='string'&&record.provenance[field].length)details.append(block(key,record.provenance[field]));
+   }
+   article.append(details);
+  }else article.append(el('p','sheet-goal',w('editorialRights')));
+  const action=el('button','hf-action hf-action--secondary',w('reportTitle'));action.type='button';
+  action.setAttribute('aria-label',w('reportTitle')+': '+l(record.title));
+  action.addEventListener('click',()=>selectReport(record));article.append(action);fragment.append(article);
+ }
+ root.replaceChildren(fragment);
+ $('editorial-count').textContent=w('editorialCount')(shown.length,records.length);
+ $('editorial-empty').hidden=records.length>0;
+ $('editorial-more').hidden=shown.length>=records.length;
+ $('editorial-clear').hidden=kind==='all'&&!query.trim();
+ renderJournal();renderReport();
+}
+function renderJournal(){
+ const journal=view().editorial;
+ $('editorial-journal-note').textContent=journal?l(journal.notice)+' · '+journal.version:w('editorialNoJournal');
+ const root=$('editorial-events');root.replaceChildren();
+ for(const event of [...(journal?.events??[])].reverse()){
+  const article=el('article','editorial-event');
+  article.append(el('p','education-meta',event.date+' · '+w(event.kind)+' · '+event.target+' '+(event.previousVersion?event.previousVersion+' / ':'')+event.version),
+   el('h3',null,l(event.summary)),el('p',null,l(event.rationale)));root.append(article);
+ }
+}
+function selectReport(record){
+ if(reportTarget&&reportTarget!==record.key&&$('report-description').value.trim()&&!window.confirm(w('reportChange')))return;
+ if(reportTarget!==record.key){$('report-description').value='';$('report-category').value='accuracy';reportStatus=null;}
+ reportTarget=record.key;$('report-panel').hidden=false;renderReport();
+ $('report-title').focus();$('report-panel').scrollIntoView({block:'start'});
+}
+function renderReport(){
+ const record=editorialRecords(view()).find(r=>r.key===reportTarget);
+ if(!record){$('report-panel').hidden=true;return;}
+ $('report-resource').textContent=l(record.title)+' · '+record.id+' @ '+record.version;
+ $('report-status').textContent=reportStatus?w(reportStatus):'';
+}
+function clearReport(){reportTarget=null;reportStatus=null;$('report-description').value='';$('report-panel').hidden=true;}
+function canChangeArchive(){return !reportTarget||!$('report-description').value.trim()||window.confirm(w('reportArchiveChange'));}
+function editorialChanged(){editorialLimit=6;renderEditorial();}
+$('editorial-tab').addEventListener('click',()=>{setView('qualite',{updateUrl:true});renderResults();renderEditorial();});
+$('editorial-kind').addEventListener('change',editorialChanged);$('editorial-search').addEventListener('input',editorialChanged);
+$('editorial-clear').addEventListener('click',()=>{$('editorial-kind').value='all';$('editorial-search').value='';editorialChanged();$('editorial-search').focus();});
+$('editorial-more').addEventListener('click',()=>{
+ const first=editorialLimit;editorialLimit+=6;renderEditorial();
+ const heading=$('editorial-results').querySelectorAll('h3')[first];if(heading){heading.tabIndex=-1;heading.focus();}
+});
+$('report-close').addEventListener('click',()=>{$('report-panel').hidden=true;$('editorial-title').focus();});
+$('report-description').addEventListener('input',()=>{reportStatus=null;renderReport();});
+$('report-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ try{
+  const report=makeEditorialReport(view(),{recordKey:reportTarget,category:$('report-category').value,description:$('report-description').value,locale,archiveSha256:restored?.sha256??null});
+  download('human-first-signalement.json',JSON.stringify(report,null,2),'application/json;charset=utf-8');reportStatus='reportSaved';
+ }catch{reportStatus='reportInvalid';}
+ renderReport();
 });
 function renderVerification(){
  const root=$('verify-results');root.replaceChildren();
@@ -382,7 +514,7 @@ function renderLocale(){
  $('theme-filter').value=[...$('theme-filter').options].some(o=>o.value===theme)?theme:'all';$('stage-filter').value=stage;
  for(const node of document.querySelectorAll('[data-copy]'))node.textContent=w(node.dataset.copy);
  $('sheet-search').placeholder=w('placeholder');
- updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();renderVerification();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
+ updateTextButton();renderResults();setView(activeView);renderCareers();setEducationOptions();renderEducation();setEditorialOptions();renderEditorial();renderVerification();renderStatus();syncLanguage(locale);renderSiteHeader(locale);
 }
 function updateTextButton(){
  const large=document.body.classList.contains('large-reading');
@@ -435,11 +567,11 @@ $('archive-verify').addEventListener('change',event=>{
 });
 $('verify-clear').addEventListener('click',()=>{verification=null;renderVerification();$('archive-verify').focus();});
 $('archive-import').addEventListener('change',event=>{
- const file=event.target.files[0];event.target.value='';if(!file)return;
+ const file=event.target.files[0];event.target.value='';if(!file||!canChangeArchive())return;
  void archiveAction(async()=>{
   if(file.size>MAX_ARCHIVE_BYTES)throw new TypeError('Oversized archive');
   const raw=await file.text(),candidate=await restoreArchive(raw);
-  restored=candidate;originalArchive=raw;resetFilters();renderLocale();setStatus('restored');
+  restored=candidate;originalArchive=raw;clearReport();resetFilters();renderLocale();setStatus('restored');
  });
 });
 $('archive-personal').addEventListener('change',event=>{
@@ -450,6 +582,6 @@ $('archive-personal').addEventListener('change',event=>{
   renderLocale();setStatus('added',files.length);
  });
 });
-$('archive-return').addEventListener('click',()=>{restored=null;originalArchive=null;resetFilters();renderLocale();setStatus('returned');});
+$('archive-return').addEventListener('click',()=>{if(!canChangeArchive())return;clearReport();restored=null;originalArchive=null;resetFilters();renderLocale();setStatus('returned');});
 if(matchMedia('(max-width:900px)').matches)document.querySelector('.library-guide').open=false;
 renderLocale();

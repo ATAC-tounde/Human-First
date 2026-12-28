@@ -53,12 +53,12 @@ test('V1.9: all adult education pathways work in both languages and guided cards
  assert.equal(requestedStarterContext('?library=education-adult&path=education-adult.higher-language&context=work'),null);
 });
 
-test('V1.9: v2 exact archive round-trip; v1 archive still readable without new educational material',async()=>{
+test('V1.9: educational archive round-trip; v1 archive still readable without new educational material',async()=>{
  const payload=currentKnowledge(),raw=await makeArchive(payload,'2026-12-28T15:00:00.000Z');
  const decoded=await restoreArchive(raw);
  assert.equal(decoded.schema,ARCHIVE_SCHEMA);
  assert.equal(decoded.stats.education,48);assert.deepEqual(decoded.content,payload);
- const old=structuredClone(payload);delete old.education;old.packs=old.packs.filter(e=>e.pack.id!==EDUCATION_PACK_ID);
+ const old=structuredClone(payload);delete old.education;delete old.editorial;old.packs=old.packs.filter(e=>e.pack.id!==EDUCATION_PACK_ID);
  const oldRaw=await makeArchive(old);
  const restoredOld=await restoreArchive(oldRaw);
  assert.equal(restoredOld.schema,LEGACY_ARCHIVE_SCHEMA);

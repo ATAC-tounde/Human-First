@@ -1,0 +1,36 @@
+name: Signalement pédagogique / Content feedback
+description: Signaler une erreur, une difficulté, une source manquante ou une traduction à améliorer.
+title: "[Contenu] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ce dépôt est public. Ne publiez aucun nom d'élève, compte, donnée de santé, secret, dossier confidentiel ou information personnelle. Si vous êtes mineur, transmettez votre remarque à un adulte accompagnant. Le signalement sera examiné par un mainteneur, sans garantie de validation indépendante.
+  - type: input
+    id: reference
+    attributes:
+      label: Identifiant exact et version
+      description: Disponibles dans Bibliothèque > Qualité des contenus.
+      placeholder: education / higher-mathematics @ 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Nature de la remarque
+      options:
+        - Exactitude
+        - Traduction
+        - Accessibilité ou compréhension
+        - Provenance ou droits
+        - Sécurité ou pertinence du public
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: explanation
+    attributes:
+      label: Décrire le problème et les éléments de vérification
+      description: Copier le contenu utile de votre brouillon local, sans données personnelles. Indiquer une source vérifiable si disponible.
+    validations:
+      required: true

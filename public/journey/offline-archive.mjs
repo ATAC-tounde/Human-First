@@ -23,6 +23,9 @@ export function offlineArchiveHtml(payload,manifest=null){
    payload.education.resources.filter(card=>card.level===level.id).map(card=>'<article><h3>'+escape(card.title.fr)+' <small lang="en">'+escape(card.title.en)+'</small></h3>'+
     meta('ID',card.id)+pair('Matière / Subject',payload.education.subjects.find(subject=>subject.id===card.subject).label)+
     Object.entries({goal:'Objectif / Goal',question:'Questionner / Question',activity:'Activité / Activity',check:'Vérifier / Check',share:'Transmettre / Share'}).map(([field,label])=>pair(label,card[field])).join('')+'</article>').join('')})),
+  ...(payload.editorial?[{title:{fr:'Journal éditorial',en:'Editorial journal'},kind:'editorial@'+payload.editorial.version,body:
+   pair('Note / Notice',payload.editorial.notice)+payload.editorial.pillars.map(item=>'<article>'+meta('ID',item.id+'@'+item.version)+pair('Titre / Title',item.title)+pair('Résumé / Summary',item.summary)+'</article>').join('')+payload.editorial.events.map(event=>'<article>'+meta('ID',event.id)+meta('Date',event.date)+meta('Type',event.kind)+meta('Cible / Target',event.target)+meta('Version',(event.previousVersion??'—')+' / '+event.version)+
+    pair('Évolution / Change',event.summary)+pair('Motif / Rationale',event.rationale)+'</article>').join('')}]:[]),
   ...payload.packs.map(({role,pack})=>({title:pack.title,kind:pack.id+'@'+pack.version+' ('+role+')',body:
    (pack.hfStudio?json('Provenance',pack.hfStudio):'')+
    pack.competencies.map(skill=>'<article><h3>'+escape(skill.title.fr)+' <small lang="en">'+escape(skill.title.en)+'</small></h3>'+meta('ID',skill.id)+pair('Objectif / Goal',skill.outcome)+meta('Prérequis / Prerequisites',skill.requires.join(', '))+meta('Mots-clés / Tags',skill.tags.join(', '))+

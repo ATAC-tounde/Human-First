@@ -4,6 +4,14 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## Provenance et gouvernance éditoriale · V2.1 alpha
+
+[Qualité des contenus](/library#qualite) permet de retrouver 459 références typées (packs, compétences, parcours, fiches, adaptations, métiers, éducation et index public des quatre piliers), leurs identifiants, versions, provenance déclarée et limites. Ces références ne sont pas 459 compétences distinctes. Les fiches donnent accès à leur provenance en un clic. Le signalement local indique la référence et sa version, sans envoi automatique ; une contribution publique GitHub est facultative et doit exclure les données personnelles.
+
+Le journal éditorial versionné décrit les évolutions, corrections et retraits déclarés. La validation de publication refuse une correction incohérente avec une version active ou un retrait qui laisse sa cible dans le catalogue actif. Les anciennes archives gardent leurs données, y compris l'absence de journal. L'archive v3 contient le journal et l'index public des quatre piliers (pas les corrigés). Les archives v1 et v2 restent lisibles et restaurables si compatibles.
+
+[Procédure éditoriale](docs/EDITORIAL_GOVERNANCE.md).
+
 ## Continuité du patrimoine · V2.0 alpha
 
 Dans Bibliothèque > Sauvegarder et restaurer le patrimoine des savoirs, un comparateur local vérifie jusqu'à trois copies JSON, leur intégrité, leur contenu et leur compatibilité avec Mon parcours sans installer les ressources. Aucun fichier n'est envoyé.

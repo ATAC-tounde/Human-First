@@ -51,7 +51,7 @@ test('V1.8: deep links accept a known occupation and learning context without co
 
 test('V1.8: exact versioned content remains available in archived career directory, including old archives without it',async()=>{
  const payload=currentKnowledge();
- const old=structuredClone(payload);delete old.education;old.packs=old.packs.filter(e=>e.pack.id!==professionalPack.id&&e.pack.id!=='education-adult');
+ const old=structuredClone(payload);delete old.education;delete old.editorial;old.packs=old.packs.filter(e=>e.pack.id!==professionalPack.id&&e.pack.id!=='education-adult');
  const restoredOld=await restoreArchive(await makeArchive(old));
  assert.equal(professionalProfiles(restoredOld.content).length,0);
  assert.equal(prepareArchiveJourney(restoredOld.content).registry.paths.size,22);
@@ -80,5 +80,5 @@ test('V1.8: offline HTML is complete, bilingual, static and safely escapes perso
  for(const {pack} of payload.packs)for(const skill of pack.competencies)assert.ok(html.includes(skill.id));
  for(const profile of professionalProfiles(payload))assert.ok(html.includes(profile.id));
  for(const {pack} of payload.packs)for(const path of pack.pathways)assert.ok(html.includes(path.id));
- assert.equal((html.match(/<section id="section-/g)||[]).length,payload.themes.length+payload.packs.length+payload.education.levels.length);
+ assert.equal((html.match(/<section id="section-/g)||[]).length,payload.themes.length+payload.packs.length+payload.education.levels.length+1);
 });

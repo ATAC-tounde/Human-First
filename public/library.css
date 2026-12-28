@@ -169,3 +169,29 @@ body.large-reading .other-pathway p{font-size:20px;line-height:1.7}
 #verify-clear{margin-top:12px}
 .verify-results{align-items:start}
 .archive-files input::file-selector-button,.copy-verifier input::file-selector-button{border:1px solid #9db09d;border-radius:4px;background:#edf2e8;color:var(--green);font:inherit;font-weight:650;padding:5px 9px;margin-right:8px;cursor:pointer}
+
+#qualite,.editorial-report{scroll-margin-top:110px}
+.editorial-fields{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr) auto}
+#editorial-count{color:var(--muted);font-size:14px;margin:12px 0 0}
+.editorial-records{border-top:1px solid var(--line);padding:24px 0}
+.editorial-records .sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.editorial-card .occupation-label{margin:0 0 8px;font-weight:650}
+.editorial-id{font-size:13px;font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted)}
+.editorial-state{font-size:14px;padding:10px 12px;border-left:3px solid #72977c;background:#eef3e9;color:#254437}
+.editorial-card button{margin-top:12px;width:100%}
+.editorial-link{border:0;background:transparent;color:var(--green);font:inherit;font-size:13px;font-weight:650;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:6px 0;margin-top:8px}
+#editorial-more{margin:0 0 24px;width:min(100%,360px)}
+#editorial-empty{padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.editorial-report,.editorial-journal{padding:22px;border:1px solid var(--line);border-radius:8px;background:var(--paper);margin:16px 0 28px}
+.editorial-report h2{font-size:26px;margin:0}
+.editorial-report form{display:grid;gap:14px}
+.editorial-report label{display:grid;gap:7px;max-width:780px;font-weight:650;font-size:14px}
+.editorial-report select,.editorial-report textarea{font:inherit;border:1px solid #9db09d;border-radius:6px;background:white;color:#243d31;padding:10px 12px;min-height:44px;max-width:100%;resize:vertical}
+.editorial-report .archive-actions{margin:0}
+#report-status{margin:0;color:var(--green);font-size:14px}
+.editorial-journal summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:700;color:var(--green)}
+.editorial-event{padding:15px 0;border-top:1px solid var(--line)}
+.editorial-event h3{margin:0 0 8px;font-size:17px}
+.editorial-event p{margin:6px 0;color:var(--muted)}
+@media(max-width:620px){.editorial-fields{grid-template-columns:1fr}.editorial-records .sheet-grid,body.large-reading .editorial-records .sheet-grid{grid-template-columns:1fr}.view-switch{grid-template-columns:repeat(2,minmax(0,1fr))}.view-switch button{white-space:normal;line-height:1.35;font-size:14px;padding:8px}.editorial-report,.editorial-journal{padding:15px}}
+@media print{.editorial-link,#qualite{display:none!important}}
