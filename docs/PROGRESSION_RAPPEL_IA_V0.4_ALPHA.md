@@ -23,7 +23,7 @@ Quand la date est atteinte, l'utilisateur peut lancer une révision sans indice.
 
 ## V0.4-alpha — Assistance socratique IA sous drapeau de fonctionnalité
 
-Par défaut : `HF_AI_ENABLED` **non défini** et aucune transmission à un prestataire externe. Le parcours prédéfini (question de guidage + deux indices humains) reste complet et prioritaire.
+Depuis V2.3, l’option IA est bloquée sur Vercel et avec NODE_ENV=production ; les instructions historiques qui suivent ne concernent que les expérimentations locales. Par défaut : `HF_AI_ENABLED` **non défini** et aucune transmission à un prestataire externe. Le parcours prédéfini (question de guidage + deux indices humains) reste complet et prioritaire.
 
 Pour un test de développement **uniquement**, renseigner côté serveur :
 

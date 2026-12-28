@@ -9,7 +9,13 @@ on:
       - '.github/workflows/heritage-recovery.yml'
       - 'scripts/heritage-backup.mjs'
       - 'scripts/pillar-snapshot.mjs'
-      - 'public/journey/knowledge-archive.mjs'
+      - 'public/**'
+      - 'server/**'
+      - 'api/**'
+      - 'tests/**'
+      - 'scripts/release-verify.mjs'
+      - 'package.json'
+      - 'vercel.json'
 permissions:
   contents: read
 jobs:
@@ -32,5 +38,12 @@ jobs:
           unzip -q "$RUNNER_TEMP/hf-heritage/source.zip" -d "$RUNNER_TEMP/hf-restored"
           cd "$RUNNER_TEMP/hf-restored"
           npm run check
+          export PORT=4173 NODE_ENV=production
+          export HF_SESSION_SECRET="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
+          node server/index.mjs > "$RUNNER_TEMP/hf-recovery-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl --silent --fail http://127.0.0.1:4173/api/health > /dev/null && break; sleep 1; done
+          npm run release:verify -- http://127.0.0.1:4173
       # Intentionally do not upload answer references or source snapshots as
       # public workflow artifacts. Record only the test result and manifest.

@@ -145,3 +145,4 @@
 }
 
 .library-entry{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#244638;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.site-footer #readiness-link{color:#31513d;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}

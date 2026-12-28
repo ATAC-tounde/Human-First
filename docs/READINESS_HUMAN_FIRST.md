@@ -1,6 +1,10 @@
 # Human First — préparation à un usage durable
 
-## V2.2 alpha : lecture, éducation, métiers, continuité et gouvernance du patrimoine
+## V2.3 alpha : démonstration publique consolidée
+
+La feuille de route technique V1.8–V2.3 est mise en œuvre ; la publication est conditionnée au contrôle public exact. Pour les preuves de recette, les contrôles récurrents, les incidents et les limites, voir [SERVICE_RUNBOOK](SERVICE_RUNBOOK.md). Aucun agrément, garantie universelle ni audit indépendant complet n’est revendiqué.
+
+### Lecture, éducation, métiers, continuité et gouvernance du patrimoine
 
 Les 192 supports de lecture sont traduisibles par fichier compagnon exact ; huit traductions espagnoles initiales, non révisées, sont incluses. Contrôles clavier et reflow des sept pages, contrastes et noms accessibles corrigés. Les interfaces restent FR/EN ; aucune certification d’accessibilité ou linguistique.
 

@@ -10,6 +10,7 @@ import {coachSettings,askCoach} from './coach.mjs';
 import {offlineCard} from './offline.mjs';
 import {handleLearn} from './learn-routes.mjs';
 import {handleEncryptedSync} from './sync-routes.mjs';
+import {commonHeaders,sameOrigin} from './request-policy.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -85,13 +86,6 @@ const publicFiles = {
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
   '/favicon.svg': ['favicon.svg', 'image/svg+xml']
 };
-const commonHeaders = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'X-Frame-Options': 'DENY',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-};
 function json(res, code, data, extra = {}) {
   res.writeHead(code, {...commonHeaders,'Content-Type': 'application/json; charset=utf-8','Cache-Control':'no-store',...extra});
   res.end(JSON.stringify(data));
@@ -114,9 +108,7 @@ function clearCookie(req) {
 }
 function allowMutation(req) {
   if (req.headers['x-think-first'] !== '1' || req.headers['content-type']?.split(';')[0].trim() !== 'application/json') return false;
-  const origin=req.headers.origin;
-  if(!origin) return true; // Non-browser clients must provide the custom header.
-  try {const u=new URL(origin);return u.host===req.headers.host && ['http:','https:'].includes(u.protocol);}catch{return false;}
+  return sameOrigin(req);
 }
 async function body(req) {
   const chunks=[];let total=0;
@@ -125,8 +117,11 @@ async function body(req) {
     if(total>maxBodyBytes){const err=new Error('Corps de requête trop volumineux.');err.httpCode=413;throw err;}
     chunks.push(chunk);
   }
-  try {return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');}
-  catch{const e=new Error('JSON invalide.');e.httpCode=400;throw e;}
+  try {
+    const input=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');
+    if(!input||typeof input!=='object'||Array.isArray(input))throw new TypeError('Expected JSON object');
+    return input;
+  }catch{const e=new Error('Objet JSON invalide.');e.httpCode=400;throw e;}
 }
 function textAnswer(value) {return typeof value==='string'?value.trim().slice(0,2000):'';}
 function response(session,{attempt='',transferAnswer=''}={}) {
@@ -258,7 +253,7 @@ export async function handleRequest(req,res){
 }
 // Keep the standalone HTTP server for npm start and Docker. Vercel imports only
 // handleRequest from api/index.mjs and must never open a listening socket.
-const app=createServer(handleRequest);
+const app=createServer({headersTimeout:10_000,requestTimeout:30_000,keepAliveTimeout:5_000},handleRequest);
 if(process.env.THINK_FIRST_RUN_TEST_SERVER==='1'||(!process.env.VERCEL && process.env.NODE_ENV!=='test')) {
   app.listen(PORT,HOST,()=>console.log(`THINK FIRST : http://${HOST}:${PORT}`));
 }

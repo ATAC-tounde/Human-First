@@ -21,6 +21,15 @@ if(preferences.large)document.body.classList.add('large-reading');
 
 const copy={
  fr:{
+ readinessTitle:'État de la plateforme',readinessVersion:'V2.3 Alpha · Démonstration publique autonome',
+ readinessUse:'Disponible dès maintenant',readinessPractice:'Les quatre piliers et les parcours interactifs pour adultes (18+).',
+ readinessKnowledge:'Les domaines, métiers, fiches éducatives et adaptations pour adultes accompagnants.',
+ readinessContinuity:'Les archives hors ligne, vérification de copies et réutilisation des savoirs versionnés.',
+ readinessLimits:'Avant un usage institutionnel',readinessReview:'Relecture des contenus, traductions, droits et qualifications locales.',
+ readinessAccess:'Audit indépendant de sécurité, d’accessibilité et de pertinence pédagogique.',
+ readinessMinor:'Activités interactives pour mineurs, comptes collectifs et recherche scientifique non disponibles.',
+ readinessPrivacy:'Aucun compte utilisateur n’est requis. La synchronisation distante et l’IA externe sont désactivées sur le déploiement public hébergé. Conserve tes sauvegardes personnelles sur des supports distincts ; aucune restauration mondiale n’est garantie.',
+ readinessBackup:'Préserver mes savoirs',readinessRoadmap:'Consulter la feuille de route',
  translationTitle:'Lire dans une autre langue',translationIntro:'Les traductions complémentaires restent à côté des originaux français et anglais. Elles ne constituent pas une validation éditoriale.',
  translationChoose:'Traduction de lecture',translationNone:'Originaux uniquement',translationImport:'Importer une traduction JSON',translationDownload:'Conserver cette traduction',
  translationTemplateTitle:'Préparer une nouvelle traduction',translationTemplateIntro:'Indique un code langue international, télécharge un modèle, puis complète uniquement les champs translated. Ne modifie pas les sources ou leurs versions.',
@@ -108,6 +117,15 @@ const copy={
  failed:'Opération refusée : le fichier est illisible, trop volumineux, incomplet, incompatible ou son empreinte est incorrecte. Aucun contenu actuel n’a été remplacé.'
  },
  en:{
+ readinessTitle:'Platform readiness',readinessVersion:'V2.3 Alpha · Self-contained public demonstration',
+ readinessUse:'Available now',readinessPractice:'The four pillars and interactive learning pathways for adults (18+).',
+ readinessKnowledge:'Domains, occupations, educational sheets and adaptations for adult facilitators.',
+ readinessContinuity:'Offline archives, copy verification and reuse of versioned knowledge.',
+ readinessLimits:'Before institutional use',readinessReview:'Review of content, translations, rights and local qualifications.',
+ readinessAccess:'Independent security, accessibility and pedagogical review.',
+ readinessMinor:'Interactive activities for minors, group accounts and scientific research are not available.',
+ readinessPrivacy:'No user account is required. Remote sync and external AI are disabled on the hosted public deployment. Keep your personal backups on separate media; worldwide recovery is not guaranteed.',
+ readinessBackup:'Preserve my knowledge',readinessRoadmap:'View the roadmap',
  translationTitle:'Read in another language',translationIntro:'Supplementary translations sit alongside the French and English originals. They do not constitute editorial validation.',
  translationChoose:'Reading translation',translationNone:'Originals only',translationImport:'Import a translation JSON',translationDownload:'Keep this translation',
  translationTemplateTitle:'Prepare a new translation',translationTemplateIntro:'Enter an international language tag, download a template, then complete only the translated fields. Do not edit the sources or their versions.',
@@ -671,5 +689,7 @@ $('archive-personal').addEventListener('change',event=>{
  });
 });
 $('archive-return').addEventListener('click',()=>{if(!canChangeArchive())return;clearReport();restored=null;originalArchive=null;resetFilters();renderLocale();setStatus('returned');});
+document.querySelector('.readiness a[href="#preservation"]').addEventListener('click',()=>{$('preservation').open=true;});
+if(location.hash==='#preservation')$('preservation').open=true;
 if(matchMedia('(max-width:900px)').matches)document.querySelector('.library-guide').open=false;
 renderLocale();

@@ -4,6 +4,18 @@
 
 Cette application illustre le parcours **tenter → indice(s) → explication → transfert sans aide → bilan qualitatif** prévu dans la spécification fonctionnelle et scientifique V0.1 du 18 octobre 2026.
 
+## V2.3 alpha : feuille de route technique consolidée
+
+Démonstration publique pour adultes et supports hors écran accompagnés.
+Le contrôle de version compare les actifs publics, la santé et les protections
+HTTP, et vérifie que l'IA distante et la synchronisation sont désactivées sur
+l'hébergement public. [Feuille de route](docs/ROADMAP_HUMAN_FIRST.md),
+[exploitation et incidents](docs/SERVICE_RUNBOOK.md),
+[préparation et limites](docs/READINESS_HUMAN_FIRST.md).
+Les sections versionnées plus bas documentent les étapes historiques, pas
+des consignes de lancement actuelles. L'usage institutionnel, les comptes et
+la recherche scientifique nécessitent les validations indépendantes décrites.
+
 ## Lecture internationale et accessibilité · V2.2 alpha
 
 Navigation clavier et lien d'évitement cohérents sur les sept pages ; contrastes
