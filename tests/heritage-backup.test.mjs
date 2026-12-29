@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {cp,mkdtemp,mkdir,readFile,writeFile,rm,symlink} from 'node:fs/promises';
+import {cp,mkdtemp,mkdir,readFile,writeFile,rm,symlink,access} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -68,4 +68,24 @@ test('V2.0 clean committed source backup, verification and tamper rejection',asy
   await rm(join(dest,'knowledge.txt'));await symlink(outside,join(dest,'knowledge.txt'));
   await assert.rejects(verifyBackup(dest),/Unexpected or oversized file/);
  }
+});
+
+
+test('V2.3 closure: backup destination aliases cannot place maintainer answers in the repository', {skip:process.platform==='win32'}, async t=>{
+ const temp=await mkdtemp(join(tmpdir(),'hf-backup-boundary-'));t.after(()=>rm(temp,{recursive:true,force:true}));
+ const repo=join(temp,'repo');await mkdir(repo);
+ for(const folder of ['public','server','scripts'])await cp(join(root,folder),join(repo,folder),{recursive:true});
+ for(const file of ['package.json','.gitignore','.env.example'])await cp(join(root,file),join(repo,file));
+ git(repo,'init');git(repo,'add','.');git(repo,'-c','user.name=Human First Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-m','test fixture');
+ const cmd=(...args)=>execFileSync(process.execPath,[join(repo,'scripts','heritage-backup.mjs'),...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+ const link=join(temp,'looks-outside');await symlink(join(repo,'public'),link,'dir');
+ // The ignored name would otherwise keep git status clean and appear public.
+ assert.throws(()=>cmd('create',join(link,'artifacts')),error=>error.stderr.includes('Use a destination outside the repository'));
+ await assert.rejects(access(join(repo,'public','artifacts')), {code:'ENOENT'});
+ assert.throws(()=>cmd('create',join(repo,'public','artifacts')),error=>error.stderr.includes('Use a destination outside the repository'));
+ // A legitimate existing parent alias to a genuinely external folder is OK.
+ const outside=join(temp,'outside'),alias=join(temp,'safe-alias');await mkdir(outside);await symlink(outside,alias,'dir');
+ const result=JSON.parse(cmd('create',join(alias,'backup')));
+ assert.equal(result.verified,true);
+ assert.deepEqual(await verifyBackup(join(outside,'backup')),result);
 });

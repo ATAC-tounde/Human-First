@@ -38,7 +38,9 @@ Le dossier contient :
 | RESTORE.txt | Mode opératoire bilingue de reprise |
 | manifest.json | Commit, arbre Git, version, date, volumes, empreinte SHA-256 de chaque fichier et du manifeste |
 
-La commande refuse un répertoire existant, un état local non commité, des liens,
+La commande résout le chemin physique du parent de destination et du dépôt ;
+elle refuse toute destination à l'intérieur du dépôt, même via un lien symbolique.
+Elle refuse également un répertoire existant, un état local non commité, des liens,
 sous-modules et noms de fichiers sensibles courants dans l'arbre Git. Elle ne
 lit ni les variables d'environnement, ni les fichiers ignorés, ni les secrets
 de déploiement, ni les profils. Le filtrage des noms de fichiers n'est pas une

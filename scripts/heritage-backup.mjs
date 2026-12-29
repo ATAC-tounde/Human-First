@@ -4,8 +4,8 @@
  */
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir,readFile,writeFile,lstat,unlink,rmdir,readdir} from 'node:fs/promises';
-import {dirname,join,resolve,relative,sep,isAbsolute} from 'node:path';
+import {mkdir,readFile,writeFile,lstat,unlink,rmdir,readdir,realpath} from 'node:fs/promises';
+import {dirname,basename,join,resolve,relative,sep,isAbsolute} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {currentKnowledge,makeArchive,restoreArchive,readableArchive,canonical} from '../public/journey/knowledge-archive.mjs';
 import {offlineArchiveHtml} from '../public/journey/offline-archive.mjs';
@@ -98,12 +98,16 @@ async function inspectFile(dir,name){
  return {name,bytes:bytes.length,sha256:hash(bytes)};
 }
 export async function createBackup(destination,{cwd=root,createdAt=new Date().toISOString()}={}){
- const dir=resolve(destination),base=resolve(cwd),rel=relative(base,dir);
+ // The destination is necessarily new; its parent already exists. Resolve
+ // ancestors before checking containment and use that physical path for all
+ // writes. A spelling outside the repo might be a symlink into public/.
+ const requested=resolve(destination),base=await realpath(cwd);
+ const dir=join(await realpath(dirname(requested)),basename(requested)),rel=relative(base,dir);
  assert(rel==='..'||rel.startsWith('..'+sep)||isAbsolute(rel),'Use a destination outside the repository');
  const source=trackedSource(base);
  assert(gitId.test(source.commit)&&gitId.test(source.tree)&&Number.isFinite(Date.parse(createdAt)),'Invalid backup identity');
  // All content modules are those of this script's checkout. Require its exact root.
- assert(base===root,'Run the backup command from the release being archived');
+ assert(base===await realpath(root),'Run the backup command from the release being archived');
  const pkg=JSON.parse(await readFile(join(base,'package.json'),'utf8'));
  const knowledge=await makeArchive(currentKnowledge(),createdAt),snapshot=JSON.parse(knowledge);
  const restored=await restoreArchive(knowledge),pillars=pillarSnapshot();
