@@ -84,3 +84,46 @@ test('V2.1: editorial journal and public pillar titles are included in offline e
   assert.ok(markup.includes('id="'+id+'"'));
  }
 });
+
+// Regression for PR #36: a real versioned pillar identifier must be accepted
+// in the journal and subsequently pass the live publication gate.
+const fakeRevision=(target,previousVersion,version,kind='correction',id='pillar-revision-test')=>({
+ id,date:'2026-12-29',kind,target,previousVersion,version,
+ summary:{fr:'Exemple fictif de révision.',en:'Fictional revision example.'},
+ rationale:{fr:'Cas de recette, non publié.',en:'Unpublished test fixture.'}
+});
+test('V2.3 closure: all four pillar namespaces allow exact, increasing demo versions including underscore IDs',async()=>{
+ for(const id of ['think.contre_exemple','focus.une-chose','learn.base-rate','decide.conseil-ia']){
+  const live=structuredClone(currentKnowledge()),row=live.editorial.pillars.find(item=>item.id===id);
+  const previous=row.version;row.version=previous+'.1';
+  live.editorial.events.push(fakeRevision(id,previous,row.version));
+  validateEditorialJournal(live.editorial);
+  assert.doesNotThrow(()=>assertLiveEditorial(live));
+  const archive=await restoreArchive(await makeArchive(live));
+  assert.deepEqual(archive.content,live);
+  // The live publication gate must still reject an event that does not match.
+  row.version=previous;
+  assert.throws(()=>assertLiveEditorial(live),/does not match the live content version/);
+ }
+});
+test('V2.3 closure: demo version ordering, exact chains and withdrawal are enforced without rewriting archives',()=>{
+ const make=(...events)=>({...structuredClone(editorialJournal),events:[...editorialJournal.events,...events]});
+ const rev=(previous,next,kind='correction',id)=>fakeRevision('think.causalite',previous,next,kind,id);
+ assert.doesNotThrow(()=>validateEditorialJournal(make(rev('demo-0.9','demo-0.10'),rev('demo-0.10','demo-0.10.1','clarification','further-revision'))));
+ for(const [prev,next] of [['demo-0.10','demo-0.9'],['demo-0.9','demo-0.9.0'],['demo-0.9','demo-00.09'],['0.9.0','demo-0.10'],['demo-0.9','1.0.0'],['demo-0.9','demo-0.9.1.1']]){
+  assert.throws(()=>validateEditorialJournal(make(rev(prev,next))),/Invalid editorial event|Revision must increase/);
+ }
+ assert.throws(()=>validateEditorialJournal(make(rev('demo-0.9','demo-0.10'),rev('demo-0.10.0','demo-0.11','clarification','further-revision'))),/Broken editorial revision chain/);
+ assert.throws(()=>validateEditorialJournal(make(fakeRevision('education','demo-1.0','demo-1.1'))),/Invalid editorial event/);
+ assert.throws(()=>validateEditorialJournal(make(fakeRevision('other.thing_with_underscore','demo-1.0','demo-1.1'))),/Invalid editorial event/);
+ // Old valid numeric events must remain readable (they never passed as live
+ // pillar corrections); no format reinterpretation or archive migration.
+ assert.doesNotThrow(()=>validateEditorialJournal(make(rev('0.9.0','1.0.0'))));
+ const withdrawn=structuredClone(currentKnowledge());
+ withdrawn.editorial.events.push(fakeRevision('think.contre_exemple','demo-0.3','demo-0.4','withdrawal'));
+ validateEditorialJournal(withdrawn.editorial);
+ assert.throws(()=>assertLiveEditorial(withdrawn),/Withdrawn content/);
+ withdrawn.editorial.pillars=withdrawn.editorial.pillars.filter(item=>item.id!=='think.contre_exemple');
+ validateEditorialJournal(withdrawn.editorial);
+ assert.doesNotThrow(()=>assertLiveEditorial(withdrawn));
+});

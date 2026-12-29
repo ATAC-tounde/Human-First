@@ -120,11 +120,11 @@ function localeOf(lang){return lang==='en'?'en':'fr';}
 export function lessonIds(){return lessons.map(l=>l.id);}
 export function getLesson(id,lang='fr'){
  const lesson=lessons.find(l=>l.id===id);
- return lesson?{id:lesson.id,version:'demo-0.6',status:'demonstration',domain:lesson.domain,tier:lesson.tier,duration:lesson.duration,
+ return lesson?{id:lesson.id,version:lesson.version??'demo-0.6',status:'demonstration',domain:lesson.domain,tier:lesson.tier,duration:lesson.duration,
   prerequisites:[...lesson.prerequisites],locale:localeOf(lang),...lesson[localeOf(lang)]}:null;
 }
 export function syllabus(lang='fr'){
- return lessons.map(l=>{const x=l[localeOf(lang)];return {id:l.id,version:'demo-0.6',domain:l.domain,tier:l.tier,duration:l.duration,prerequisites:[...l.prerequisites],title:x.title,summary:x.summary,objective:x.objective};});
+ return lessons.map(l=>{const x=l[localeOf(lang)];return {id:l.id,version:l.version??'demo-0.6',domain:l.domain,tier:l.tier,duration:l.duration,prerequisites:[...l.prerequisites],title:x.title,summary:x.summary,objective:x.objective};});
 }
 export function lessonForStage(lesson,stage){
  const base={id:lesson.id,version:lesson.version,domain:lesson.domain,tier:lesson.tier,locale:lesson.locale,
