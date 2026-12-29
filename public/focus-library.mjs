@@ -58,6 +58,6 @@ export const focusLibrary = [
 ];
 export function focusCards(locale='fr') {
   const language=locale==='en'?'en':'fr';
-  return focusLibrary.map(item=>({id:item.id,category:item.category,...item[language]}));
+  return focusLibrary.map(item=>({id:item.id,category:item.category,version:item.version??'demo-0.5',...item[language]}));
 }
 export function getFocusCard(id,locale='fr') {return focusCards(locale).find(item=>item.id===id)??null;}

@@ -5,16 +5,17 @@ import {syllabus} from '../server/learn-catalog.mjs';
 import {focusCards} from '../public/focus-library.mjs';
 import {decideScenarios} from '../public/decide-data.mjs';
 const descriptors=[
- ['think',publicCatalog,'introduction',null],['focus',focusCards,'subtitle','demo-0.5'],
- ['learn',syllabus,'summary',null],['decide',decideScenarios,'short','demo-0.7']
+ ['think',publicCatalog,'introduction'],['focus',focusCards,'subtitle'],
+ ['learn',syllabus,'summary'],['decide',decideScenarios,'short']
 ];
 export function buildPillarIndex(){
- return descriptors.flatMap(([pillar,source,description,baseline])=>{
+ return descriptors.flatMap(([pillar,source,description])=>{
   const fr=source('fr'),en=new Map(source('en').map(item=>[item.id,item]));
   return fr.map(item=>{
    const other=en.get(item.id);
    if(!other)throw new TypeError('Missing translation: '+item.id);
-   return {id:pillar+'.'+item.id,pillar,version:item.version??baseline,
+   if(!item.version||item.version!==other.version)throw new TypeError('Missing or divergent pillar version: '+item.id);
+   return {id:pillar+'.'+item.id,pillar,version:item.version,
     title:{fr:item.title,en:other.title},summary:{fr:item[description],en:other[description]}};
   });
  });

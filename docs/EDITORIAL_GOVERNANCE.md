@@ -50,6 +50,14 @@ confidentiel ni document sans droit de partage.
    stable, date, cible, ancienne/nouvelle version, type, résumé et motif
    bilingues. Incrémenter la version du journal ; conserver les anciennes
    archives et leur journal. Ne pas inventer d'événement ni d'approbation.
+   Pour les quatre piliers, utiliser l'identifiant exact (`think.contre_exemple`,
+   par exemple) et la version `demo-X.Y` ou `demo-X.Y.Z` de l'activité.
+   Une révision augmente strictement la version numérique, sans changer de
+   famille de version. Les autres référentiels conservent `X.Y.Z`. Pour FOCUS,
+   LEARN et DECIDE, définir `version` sur l'activité révisée dans son catalogue
+   respectif ; THINK possède déjà ce champ. Régénérer l'index avec
+   `node scripts/editorial-index.mjs --write`. Aucune activité existante ni
+   ancienne archive ne change de version à l'occasion de cette correction technique.
 6. La validation de publication refuse une correction/clarification dont la
    version ne correspond pas au catalogue actif et un retrait qui laisse
    sa cible dans ce catalogue. Le lecteur d'archives reste isolé ; une archive

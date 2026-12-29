@@ -41,7 +41,7 @@ export const decisionLibrary = Object.freeze([
 ]);
 export function decideScenarios(locale='fr'){
   const lang=locale==='en'?'en':'fr';
-  return decisionLibrary.map(item=>({id:item.id,category:item.category,...item[lang],options:[...item[lang].options]}));
+  return decisionLibrary.map(item=>({id:item.id,category:item.category,version:item.version??'demo-0.7',...item[lang],options:[...item[lang].options]}));
 }
 export function decideScenario(id,locale='fr'){
   return decideScenarios(locale).find(item=>item.id===id)??null;

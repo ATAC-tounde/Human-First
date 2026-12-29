@@ -31,30 +31,46 @@ export const editorialJournal={
 const pair=(value)=>value&&typeof value==='object'&&Object.keys(value).length===2&&['fr','en'].every(l=>typeof value[l]==='string'&&value[l].trim().length>=8&&value[l].length<=6000);
 const ID=/^[a-z][a-z0-9.-]{1,95}$/;
 const VERSION=/^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
+const DEMO_VERSION=/^demo-\d+\.\d+(?:\.\d+)?$/;
+const PILLAR_ID=/^[a-z][a-z0-9_.-]{1,95}$/;
+const PILLAR_TARGET=/^(think|focus|learn|decide)\./;
+// A withdrawn pillar may no longer be present in the index. Recognize its
+// reserved namespace even then. Keep older numeric journal events readable.
+const validEventVersion=(target,version)=>typeof target==='string'&&typeof version==='string'&&(
+ (ID.test(target)&&VERSION.test(version))||(PILLAR_ID.test(target)&&PILLAR_TARGET.test(target)&&DEMO_VERSION.test(version)));
+
 const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 const assert=(condition,message)=>{if(!condition)throw new TypeError(message);};
 const validDate=date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;
-const semverGreater=(value,previous)=>{
- const a=value.split('.').map(Number),b=previous.split('.').map(Number);
- for(let i=0;i<3;i++){if(a[i]!==b[i])return a[i]>b[i];}return false;
+const revisionGreater=(value,previous)=>{
+ const demo=DEMO_VERSION.test(value);
+ if(demo!==DEMO_VERSION.test(previous))return false;
+ const parts=version=>version.replace(/^demo-/,'').split('.').map(n=>n.replace(/^0+(?=\d)/,''));
+ const a=parts(value),b=parts(previous);
+ for(let i=0;i<3;i++){
+  const x=a[i]??'0',y=b[i]??'0';
+  if(x.length!==y.length)return x.length>y.length;
+  if(x!==y)return x>y;
+ }
+ return false;
 };
 export function validateEditorialJournal(journal){
  assert(exact(journal,['schema','version','notice','events','pillars'])&&journal.schema===EDITORIAL_SCHEMA&&typeof journal.version==='string'&&VERSION.test(journal.version)&&pair(journal.notice),'Invalid editorial journal');
  assert(Array.isArray(journal.pillars)&&journal.pillars.length>0&&journal.pillars.length<=500,'Invalid pillar index');
  const pillarIds=new Set();
  for(const item of journal.pillars){
-  assert(exact(item,['id','pillar','version','title','summary'])&&['think','focus','learn','decide'].includes(item.pillar)&&typeof item.id==='string'&&/^[a-z][a-z0-9_.-]{1,95}$/.test(item.id)&&item.id.startsWith(item.pillar+'.')&&!pillarIds.has(item.id)&&typeof item.version==='string'&&/^demo-\d+\.\d+(?:\.\d+)?$/.test(item.version)&&pair(item.title)&&pair(item.summary),'Invalid indexed pillar content');
+  assert(exact(item,['id','pillar','version','title','summary'])&&['think','focus','learn','decide'].includes(item.pillar)&&typeof item.id==='string'&&PILLAR_ID.test(item.id)&&item.id.startsWith(item.pillar+'.')&&!pillarIds.has(item.id)&&typeof item.version==='string'&&DEMO_VERSION.test(item.version)&&pair(item.title)&&pair(item.summary),'Invalid indexed pillar content');
   pillarIds.add(item.id);
  }
  assert(Array.isArray(journal.events)&&journal.events.length<=500,'Invalid editorial event count');
  const seen=new Set(),last=new Map();
  for(const event of journal.events){
   assert(exact(event,['id','date','kind','target','previousVersion','version','summary','rationale'])&&typeof event.id==='string'&&ID.test(event.id)&&!seen.has(event.id)&&validDate(event.date)&&
-   ['publication','clarification','correction','withdrawal'].includes(event.kind)&&typeof event.target==='string'&&ID.test(event.target)&&typeof event.version==='string'&&VERSION.test(event.version)&&pair(event.summary)&&pair(event.rationale),'Invalid editorial event');
+   ['publication','clarification','correction','withdrawal'].includes(event.kind)&&validEventVersion(event.target,event.version)&&pair(event.summary)&&pair(event.rationale),'Invalid editorial event');
   const previous=last.get(event.target);
   if(event.kind==='publication')assert(event.previousVersion===null&&!previous,'Publication already recorded');
   else{
-   assert(typeof event.previousVersion==='string'&&VERSION.test(event.previousVersion)&&semverGreater(event.version,event.previousVersion),'Revision must increase the previous version');
+   assert(validEventVersion(event.target,event.previousVersion)&&revisionGreater(event.version,event.previousVersion),'Revision must increase the previous version');
    if(previous)assert(previous.version===event.previousVersion&&event.date>=previous.date,'Broken editorial revision chain');
   }
   seen.add(event.id);last.set(event.target,event);
