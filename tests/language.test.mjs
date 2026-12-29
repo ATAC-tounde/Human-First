@@ -216,3 +216,13 @@ test('i18n: a pending LEARN bootstrap disables switching and restores preference
  assert.ok(block.indexOf('syncLanguage(preferredLocale)')<block.lastIndexOf('api(\`/api/learn/catalog'), 'sync navigation preference before any fallible extra catalog load');
  assert.match(block,/finally\{\$\('language-switch'\)\.disabled=state\.stage!==\'idle\'/);
 });
+
+
+test('i18n: the actual Studio quality button is translated with or without surrounding whitespace',async()=>{
+ const html=await read('public/studio.html');
+ const label=html.match(/<button id="validate"[^>]*>([^<]+)<\/button>/)?.[1];
+ assert.ok(label);
+ assert.equal(studioText(label,'fr'),'Contrôler la qualité');
+ assert.equal(studioText(label,'en'),'Check quality');
+ assert.equal(studioText(' Contrôler la qualité  ','en'),' Check quality  ');
+});
